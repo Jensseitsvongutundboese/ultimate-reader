@@ -53,8 +53,18 @@ input[type=range] { accent-color: var(--brand) }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--brand) }
 .brand svg { width: 34px; height: 34px; stroke: none }
 .brand h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; color: var(--ink) }
-.lib-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-inline-start: auto }
-.search-box input { width: min(280px, 60vw) }
+.lib-tools { flex: 1; display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; justify-content: flex-end }
+.search-box input { width: clamp(120px, 16vw, 260px) }
+.brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 860px) {
+  .lib-head { gap: 10px 4px }
+  .lib-tools { display: contents }
+  .brand { flex: 1; overflow: hidden }
+  .brand h1 { font-size: 19px }
+  .search-box { order: 5; flex: 1 1 55% }
+  .search-box input { width: 100% }
+  #lib-sort { order: 6; flex: 1 1 35% }
+}
 .shelves { display: flex; gap: 8px; overflow-x: auto; padding: 16px max(4vw, 16px) 0; scrollbar-width: none }
 .shelves button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-size: 14px; font-weight: 600 }
 .shelves button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
@@ -76,17 +86,17 @@ input[type=range] { accent-color: var(--brand) }
 .book:hover .cover { transform: translateY(-4px) }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block }
 .ph { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 14px 12px; color: #fff; background: linear-gradient(160deg, var(--c1, #1f5c50), var(--c2, #12332d)) }
-.ph b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
+.ph { padding-top: 34px } .ph b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
 .ph span { font-size: 12px; opacity: .8 }
 .ph::after { content: ""; position: absolute; top: 0; right: 18px; width: 10px; height: 34px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%) }
-.badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: rgb(0 0 0 / .65); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .02em }
-.done-badge { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center }
+.badge { position: absolute; left: 8px; top: 8px; padding: 2px 7px; border-radius: 6px; background: rgb(0 0 0 / .65); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .02em }
+.done-badge { position: absolute; left: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center }
 .done-badge svg { width: 16px; height: 16px }
 .pbar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden }
 .pbar i { display: block; height: 100%; background: var(--brand) }
 .book .t { font-weight: 650; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .book .a { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.book .more { position: absolute; top: 6px; left: 6px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .55); color: #fff; display: grid; place-items: center; opacity: 0; cursor: pointer; transition: opacity .15s }
+.book .more { position: absolute; bottom: 6px; right: 6px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .55); color: #fff; display: grid; place-items: center; opacity: 0; cursor: pointer; transition: opacity .15s }
 .book:hover .more, .book:focus-within .more { opacity: 1 }
 @media (hover: none) { .book .more { opacity: .9 } }
 .book .more svg { width: 18px; height: 18px }
@@ -210,3 +220,10 @@ input[type=range] { accent-color: var(--brand) }
 .fn-body foliate-view { display: block; width: 100%; height: 100% }
 .fn-foot { display: flex; justify-content: flex-end; padding: 6px 10px 10px }
 .fn-foot .btn { min-height: 36px; font-size: 14px }
+
+.goal .ring { width: 28px; height: 28px; transform: rotate(-90deg) }
+.goal .ring circle { fill: none; stroke-width: 4 }
+.goal .ring .bg { stroke: var(--line) }
+.goal .ring .fg { stroke: var(--accent); stroke-dasharray: 94.25; stroke-dashoffset: 94.25; transition: stroke-dashoffset .4s }
+.goal span { font-variant-numeric: tabular-nums; font-size: 14px }
+@media (max-width: 600px) { .goal span, #lib-sync span, #lib-add span { display: none } #lib-add, #lib-sync { width: 44px; padding: 0 } }
