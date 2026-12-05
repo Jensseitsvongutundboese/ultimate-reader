@@ -37,6 +37,7 @@
         <option value="author">Autor A–Z</option>
         <option value="progress">Fortschritt</option>
       </select>
+      <button id="lib-discover" class="btn ghost" title="Kostenlose Bücher entdecken"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Entdecken</span></button>
       <button id="lib-goal" class="btn ghost goal" title="Tagesziel"><svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" id="goal-arc"/></svg><span id="goal-txt">0/20 Min.</span></button>
       <button id="lib-sync" class="btn ghost" title="Synchronisierung">
         <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15m0 5v-5h5"/></svg>
@@ -72,8 +73,18 @@
     <div class="row">
       <button class="btn primary" data-act="add">Dateien auswählen</button>
       <button class="btn ghost" data-act="sample">Beispielbuch laden</button>
+      <button class="btn outline" data-act="discover">Kostenlose Bücher entdecken</button>
     </div>
   </div>
+
+  <section id="discover" class="discover" hidden aria-label="Kostenlose Bücher entdecken">
+    <div class="dc-head">
+      <button class="btn ghost" id="dc-back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Bibliothek</span></button>
+      <h2>Entdecken</h2>
+    </div>
+    <div class="dc-tabs" id="dc-tabs" role="tablist"></div>
+    <div id="dc-body" class="dc-body"></div>
+  </section>
 
   <div id="drop" class="drop" hidden><div>Loslassen zum Importieren</div></div>
 </section>

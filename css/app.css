@@ -261,3 +261,43 @@ input[type=range] { accent-color: var(--brand) }
 .heat i[data-l="2"] { background: color-mix(in srgb, var(--brand) 60%, transparent) }
 .heat i[data-l="3"] { background: color-mix(in srgb, var(--brand) 85%, transparent) }
 .heat i[data-l="4"] { background: var(--accent) }
+
+/* Entdecken */
+#library.discovering > :is(#shelves, #continue, #review, #grid, #empty) { display: none !important }
+.discover { padding: 8px max(4vw, 16px) 48px }
+.dc-head { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px }
+.dc-head h2 { margin: 0; font: 700 clamp(24px, 3.5vw, 34px)/1.1 var(--display, var(--ui)) }
+.dc-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 14px; scrollbar-width: none }
+.dc-tabs button { flex: none; min-height: 40px; padding: 0 14px; border-radius: var(--btn-r, 999px); border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; font-size: 14px }
+.dc-tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.dc-search { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px }
+.dc-search input { flex: 1 1 240px }
+.dc-status { color: var(--muted); font-size: 14px; margin: 6px 0 12px }
+.dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 18px }
+@media (max-width: 480px) { .dc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px } }
+.dc-card { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; background: none; text-align: start; cursor: pointer; color: inherit }
+.dc-card .cover img { object-fit: cover }
+.dc-card .t { font-weight: 650; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.dc-card .a { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dc-card .have { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700 }
+.dc-nav { display: grid; gap: 6px; margin-bottom: 18px }
+.dc-nav button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--in-r, 10px); background: var(--panel); cursor: pointer; text-align: start; font-size: 15px }
+.dc-nav button small { color: var(--muted) }
+.dc-more { display: flex; justify-content: center; margin-top: 22px }
+.dc-detail { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start }
+.dc-detail img { width: 120px; border-radius: 6px; box-shadow: var(--shadow) }
+.dc-detail .ph { width: 120px; aspect-ratio: 2/3; border-radius: 6px }
+.dc-detail p { margin: 4px 0 }
+.dc-subjects { font-size: 13px; color: var(--muted); max-height: 7em; overflow: auto }
+@media (max-width: 480px) { .dc-detail { grid-template-columns: 84px minmax(0, 1fr) } .dc-detail img, .dc-detail .ph { width: 84px } }
+.dc-cat-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.dc-cat-row small { display: block; color: var(--muted); overflow-wrap: anywhere }
+.linkish { border: 0; background: none; padding: 0; color: var(--brand); font: inherit; text-decoration: underline; cursor: pointer }
+#lib-discover[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+.dc-card .cover { width: 100% }
+.dc-card:focus-visible .cover { outline: 3px solid var(--brand); outline-offset: 3px }
+.dc-search select { min-height: 40px }
+#library.discovering :is(.search-box, #lib-sort, #lib-view) { display: none }
+@media (max-width: 1440px) { #lib-discover span, #lib-sync span { display: none } #lib-discover, #lib-sync { width: 44px; padding: 0 } }
+a.btn { text-decoration: none; color: inherit }
+@media (max-width: 600px) { .dc-search select { flex: 1 1 40% } .dc-search .btn { flex: 1 1 100% } }

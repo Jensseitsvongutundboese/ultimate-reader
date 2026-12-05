@@ -2,6 +2,7 @@
 import { db, getSetting, setSetting } from './db.js'
 import { $, toast, dialog, esc, fmtDuration, fmtSize, cssColor } from './ui.js'
 import { initLibrary, renderLibrary, importFiles, importSample, getBooks } from './library.js'
+import { initDiscover, openDiscover, setDiscoverOpen } from './discover.js'
 import { initReader, openBook, closeBook, isReading } from './reader.js'
 import { openSyncDialog, syncNow, syncConfig } from './sync.js'
 
@@ -148,6 +149,8 @@ async function main() {
   initLibrary({ open })
   initReader()
   initDrop()
+  initDiscover()
+  setDiscoverOpen(open)
   $('#lib-add').onclick = () => $('#file-input').click()
   $('#file-input').onchange = async e => {
     const { added, lastId } = await importFiles(e.target.files)
@@ -157,6 +160,7 @@ async function main() {
   $('#empty').addEventListener('click', async e => {
     const act = e.target.closest('[data-act]')?.dataset.act
     if (act === 'add') $('#file-input').click()
+    if (act === 'discover') openDiscover()
     if (act === 'sample') { const { lastId } = await importSample(); if (lastId) open(lastId) }
   })
   $('#lib-sync').onclick = () => openSyncDialog(renderLibrary)

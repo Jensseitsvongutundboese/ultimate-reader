@@ -59,7 +59,7 @@ export async function makeCover(book) {
   return cover ? shrinkImage(cover) : null
 }
 
-export async function importFiles(fileList) {
+export async function importFiles(fileList, extra = {}) {
   const files = [...fileList]
   if (!files.length) return 0
   let added = 0, lastId
@@ -105,6 +105,7 @@ export async function importFiles(fileList) {
         finished: existing?.finished ?? false,
         deleted: false,
         hasFile: true,
+        ...extra,
       }
       touch(record)
       await db.put('files', blob, id)

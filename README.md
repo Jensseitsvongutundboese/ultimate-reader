@@ -23,6 +23,7 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 - **Rückblick**: täglich wechselnde Auswahl deiner Markierungen in der Bibliothek
 - **Auto-Blättern**, **Einschlaf-Timer** fürs Vorlesen, **Blätter-Animation**, **Fußnoten-Popups**
 - **Zitat als Bild** zum Teilen, **Listenansicht**, **Lese-Kalender**, **Tagesziel**
+- **Entdecken**: kostenlose Bücher direkt in der App. Suche in über 70.000 Titeln von Project Gutenberg (Sprache, Thema, Beliebtheit) und beliebige **OPDS-Kataloge** (Calibre-Server, Kavita, Komga, Standard Ebooks, Feedbooks …) mit Anmeldung und Suche. Ein Klick legt das Buch in die Bibliothek. Blockt ein Server den Download (CORS), bietet die App den direkten Link an, optional lässt sich ein CORS-Proxy eintragen.
 - **Offline** dank Service Worker, alle Daten in IndexedDB auf dem Gerät
 - **„Öffnen mit“** für installierte App (File Handling API)
 

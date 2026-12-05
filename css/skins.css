@@ -362,3 +362,8 @@
 [data-skin=einbit] .sel-pop .acts .danger { color: var(--ink); text-decoration: line-through }
 @media (prefers-color-scheme: dark) { :root[data-skin=einbit]:not([data-theme=light]) .dlg::backdrop { background: conic-gradient(#fff 0 25%, transparent 0) 0 0 / 2px 2px } }
 :root[data-skin=einbit][data-theme=dark] .dlg::backdrop { background: conic-gradient(#fff 0 25%, transparent 0) 0 0 / 2px 2px }
+
+/* 1-Bit: fremde Cover im Entdecken-Bereich live rastern */
+[data-skin=einbit] .dc-card .cover img, [data-skin=einbit] .dc-detail img { visibility: visible; filter: url(#ur-dither); image-rendering: pixelated }
+[data-skin=einbit] .dc-card .have { background: var(--ink); color: var(--bg); border-radius: 0 }
+[data-skin=einbit] .dc-tabs button, [data-skin=einbit] .dc-nav button { border: 2px solid var(--ink); border-radius: 0 }
