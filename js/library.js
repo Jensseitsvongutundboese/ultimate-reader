@@ -3,6 +3,10 @@ import { db } from './db.js'
 import { $, esc, fmtPct, fmtDate, fmtSize, toast, menu, dialog, confirmDialog, coverColors, download } from './ui.js'
 import { txtToFB2, sampleBook } from './convert.js'
 import { touch } from './sync.js'
+import { ditherURL } from './dither.js'
+
+export const isBit = () => document.documentElement.dataset.skin === 'einbit'
+const coverBlobs = new Map()
 
 const FOLIATE = '../vendor/foliate/view.js'
 let foliate
@@ -143,6 +147,10 @@ export async function getBooks() {
 }
 
 function coverHTML(b) {
+  if (b.cover instanceof Blob && isBit()) {
+    coverBlobs.set(b.id, b.cover)
+    return `<img data-dz="${esc(b.id)}" alt="">`
+  }
   if (b.cover instanceof Blob) {
     const url = URL.createObjectURL(b.cover)
     coverUrls.push(url)
@@ -156,6 +164,7 @@ export async function renderLibrary() {
   const books = await getBooks()
   coverUrls.forEach(URL.revokeObjectURL)
   coverUrls = []
+  coverBlobs.clear()
 
   // Regale
   $('#shelves').innerHTML = SHELVES.map(([id, label, f]) => {
@@ -215,7 +224,30 @@ export async function renderLibrary() {
       <div class="t">${esc(b.title)}</div>
       <div class="a">${esc(b.author || 'Unbekannt')}</div>
     </div>`).join('') || (books.length ? `<p style="grid-column:1/-1;color:var(--muted)">Keine Treffer.</p>` : '')
+  ditherCovers()
 }
+
+// 1-Bit: Cover in genau der angezeigten Größe (CSS-Pixel) rastern, damit jeder Punkt scharf bleibt.
+let ditherRun = 0
+export async function ditherCovers() {
+  if (!isBit()) return
+  const run = ++ditherRun
+  for (const img of document.querySelectorAll('img[data-dz]')) {
+    const blob = coverBlobs.get(img.dataset.dz)
+    const w = Math.round(img.clientWidth || img.parentElement.clientWidth)
+    if (!blob || !w) continue
+    const h = Math.round(w * 1.5)
+    try {
+      const url = await ditherURL(img.dataset.dz, blob, w, h)
+      if (run !== ditherRun) return
+      img.width = w; img.height = h
+      img.src = url
+      img.classList.add('dz')
+    } catch (e) { console.warn('Raster', e) }
+  }
+}
+let resizeTimer
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(ditherCovers, 250) })
 
 /* ---------- Rückblick: tägliche Auswahl deiner Markierungen ---------- */
 let reviewList = []

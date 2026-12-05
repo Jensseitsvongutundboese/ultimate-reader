@@ -5,10 +5,13 @@ import { $, $$, esc, fmtPct, fmtDuration, fmtDate, toast, dialog, openPanel, clo
 import { loadFoliate } from './library.js'
 import { touch, fetchRemoteFile } from './sync.js'
 import { ReadAloud } from './tts.js'
+import { ensureDitherFilter } from './dither.js'
+
+const isBit = () => document.documentElement.dataset.skin === 'einbit'
 
 const DEFAULTS = {
   theme: 'auto', font: 'original', fontSize: 18, lineHeight: 1.5, margin: 6, maxWidth: 720,
-  justify: true, hyphenate: true, flow: 'paginated', columns: 2, pdfZoom: 'fit-page', pdfInvert: true, pdfSpread: 'none', animated: true,
+  justify: true, hyphenate: true, flow: 'paginated', columns: 2, pdfZoom: 'fit-page', pdfInvert: true, pdfSpread: 'none', animated: true, raster: 'auto',
   brightness: 100,
 }
 export const THEMES = {
@@ -17,6 +20,8 @@ export const THEMES = {
   gray: { label: 'Grau', bg: '#dcdcd8', fg: '#1e1e1e', link: '#1f5c50', dark: false },
   dark: { label: 'Dunkel', bg: '#1d2120', fg: '#d6dbd8', link: '#7cc4b2', dark: true },
   black: { label: 'Schwarz', bg: '#000000', fg: '#bfbfbf', link: '#7cc4b2', dark: true },
+  bit: { label: '1-Bit', bg: '#ffffff', fg: '#000000', link: '#000000', dark: false, bit: true },
+  bitdark: { label: '1-Bit dunkel', bg: '#000000', fg: '#ffffff', link: '#ffffff', dark: true, bit: true },
 }
 const FONTS = {
   original: { label: 'Original', css: null },
@@ -34,7 +39,9 @@ let settings = { ...DEFAULTS }
 let overlayerMod, cfiMod
 
 const isDarkUI = () => matchMedia('(prefers-color-scheme: dark)').matches
-const themeOf = () => THEMES[settings.theme === 'auto' ? (isDarkUI() ? 'dark' : 'light') : settings.theme]
+const themeOf = () => THEMES[settings.theme === 'auto'
+  ? (isBit() ? (isDarkUI() ? 'bitdark' : 'bit') : (isDarkUI() ? 'dark' : 'light'))
+  : settings.theme] ?? THEMES.light
 
 function bookCSS() {
   const t = themeOf()
@@ -56,9 +63,12 @@ function bookCSS() {
     }
     [align="left"] { text-align: left; } [align="right"] { text-align: right; } [align="center"] { text-align: center; }
     pre { white-space: pre-wrap !important; }
-    img, svg, image { max-width: 100%; ${t.dark ? 'filter: brightness(.85);' : ''} }
+    img, svg, image { max-width: 100%; ${t.bit ? '' : t.dark ? 'filter: brightness(.85);' : ''} }
+    ${t.bit ? `img, image, video, picture, canvas { filter: url(#ur-dither) !important; image-rendering: pixelated; }
+      a:link, a:visited { text-decoration: underline 2px !important; }
+      hr { border: 0 !important; border-top: 2px dashed currentColor !important; }` : ''}
     aside[epub|type~="footnote"], aside[epub|type~="endnote"], aside[epub|type~="note"], aside[epub|type~="rearnote"] { display: none; }
-    ::selection { background: color-mix(in srgb, ${COLORS.yellow} 55%, transparent); }
+    ::selection { ${t.bit ? `background: ${t.fg}; color: ${t.bg};` : `background: color-mix(in srgb, ${COLORS.yellow} 55%, transparent);`} }
     .tts-word { background: color-mix(in srgb, ${COLORS.blue} 60%, transparent); border-radius: 3px; }
   `
 }
@@ -75,6 +85,9 @@ function applyChrome() {
   el.style.setProperty('--rbg', t.bg)
   el.style.setProperty('--rfg', t.fg)
   el.classList.toggle('pdf-invert', r.fixed && t.dark && settings.pdfInvert)
+  const raster = isBit() && (settings.raster === 'on' || (settings.raster === 'auto' && r.fixed))
+  if (raster) ensureDitherFilter()
+  $('#viewer').classList.toggle('raster', raster)
   el.style.filter = settings.brightness < 100 ? `brightness(${settings.brightness}%)` : ''
   document.querySelector('meta[name=theme-color]').content = t.bg
 }
@@ -87,7 +100,7 @@ function applySettings() {
     R.setAttribute('zoom', settings.pdfZoom)
     return
   }
-  R.toggleAttribute('animated', !!settings.animated)
+  R.toggleAttribute('animated', !!settings.animated && !isBit())
   R.setAttribute('flow', settings.flow)
   R.setAttribute('gap', `${settings.margin}%`)
   R.setAttribute('margin', '40px')
@@ -269,6 +282,7 @@ async function saveSession() {
 
 /* ---------------- Dokument-Ereignisse ---------------- */
 function onLoad({ detail: { doc, index } }) {
+  if (themeOf().bit) ensureDitherFilter(doc)
   doc.addEventListener('keydown', onKey)
   doc.addEventListener('wheel', onWheel, { passive: true })
   doc.addEventListener('pointerup', () => setTimeout(() => checkSelection(doc, index), 10))
@@ -310,6 +324,11 @@ function indexOf(a) {
 const toOverlay = a => ({ value: a.cfi, color: a.color })
 function onDrawAnnotation({ detail: { draw, annotation } }) {
   const c = annotation.color
+  // 1-Bit: Markierung = Invertierung (weiß + Differenz-Mischung), Unterstreichung in Tintenfarbe
+  if (isBit()) {
+    if (c === 'underline') return draw(overlayerMod.underline, { color: themeOf().fg, width: 3 })
+    return draw(overlayerMod.highlight, { color: '#ffffff' })
+  }
   if (c === 'underline') draw(overlayerMod.underline, { color: COLORS.underline, width: 3 })
   else draw(overlayerMod.highlight, { color: COLORS[c] ?? c })
 }
@@ -337,7 +356,9 @@ function drawFixedAnnotations() {
         for (const rect of range.getClientRects()) {
           const d = doc.createElement('div')
           const ul = a.color === 'underline'
-          d.style.cssText = `position:absolute;left:${rect.left * dpr}px;top:${(ul ? rect.bottom - 3 : rect.top) * dpr}px;width:${rect.width * dpr}px;height:${(ul ? 3 : rect.height) * dpr}px;background:${COLORS[a.color] ?? a.color};opacity:${ul ? 1 : .35};mix-blend-mode:multiply;border-radius:2px`
+          const bit = isBit()
+          const bg = bit ? (ul ? '#000' : '#fff') : (COLORS[a.color] ?? a.color)
+          d.style.cssText = `position:absolute;left:${rect.left * dpr}px;top:${(ul ? rect.bottom - 3 : rect.top) * dpr}px;width:${rect.width * dpr}px;height:${(ul ? 3 : rect.height) * dpr}px;background:${bg};opacity:${ul || bit ? 1 : .35};mix-blend-mode:${bit && !ul ? 'difference' : 'multiply'};border-radius:${bit ? 0 : 2}px`
           layer.append(d)
         }
       } catch (e) { console.warn(e) }
@@ -722,6 +743,7 @@ function renderSettings(body) {
       <h3>PDF</h3>
       <div class="set-row"><span>Zoom</span>${seg('pdfZoom', [['fit-page', 'Ganze Seite'], ['fit-width', 'Breite'], ['1', '100 %'], ['1.5', '150 %'], ['2', '200 %']])}</div>
       <div class="set-row"><span>Seiten</span>${seg('pdfSpread', [['none', 'Einzelseite'], ['auto', 'Doppelseite']])}</div>
+      ${isBit() ? `<div class="set-row"><span>1-Bit-Raster</span>${seg('raster', [['auto', 'An'], ['off', 'Aus']])}</div>` : ''}
       <div class="set-row"><span>Dunkelmodus</span>${seg('pdfInvert', [['true', 'Seiten invertieren'], ['false', 'Original']])}</div>
     ` : `
       <h3>Schrift</h3>
@@ -732,6 +754,7 @@ function renderSettings(body) {
       <div class="set-row"><span>Silbentrennung</span>${seg('hyphenate', [['true', 'An'], ['false', 'Aus']])}</div>
       <h3>Layout</h3>
       <div class="set-row"><span>Modus</span>${seg('flow', [['paginated', 'Seiten'], ['scrolled', 'Scrollen']])}</div>
+      ${isBit() ? `<div class="set-row"><span>1-Bit-Raster</span>${seg('raster', [['auto', 'Nur Bilder'], ['on', 'Ganze Seite']])}</div>` : ''}
       <div class="set-row"><span>Blättern</span>${seg('animated', [['true', 'Mit Animation'], ['false', 'Sofort']])}</div>
       <div class="set-row"><span>Spalten</span>${seg('columns', [['1', 'Eine'], ['2', 'Zwei (breite Fenster)']])}</div>
       <div class="set-row"><span>Seitenrand</span>${range('margin', 0, 20, 1, ' %')}</div>
@@ -788,6 +811,7 @@ function stopAuto() {
 
 /* ---------------- Zitat als Bild ---------------- */
 async function quoteImage(text) {
+  if (isBit()) return quoteImageBit(text)
   const W = 1080, H = 1350, pad = 96
   const cs = getComputedStyle(document.documentElement)
   const v = n => cs.getPropertyValue(n).trim()
@@ -836,12 +860,75 @@ async function quoteImage(text) {
   g.font = `600 26px ${display}`
   g.fillStyle = 'rgba(255,255,255,.5)'
   g.fillText('Lesezeichen', pad, H - 80)
+  return showQuote(c)
+}
+
+// 1-Bit-Zitat: Fenster mit Streifen-Titelleiste, Pixelschrift, danach hart auf Schwarz/Weiß geschwellt.
+async function quoteImageBit(text) {
+  const W = 1080, H = 1350, S = 4 // S = Größe eines „Pixels“
+  try { await document.fonts.load('700 40px "Pixelify Sans"'); await document.fonts.load('400 40px "IBM Plex Mono"') } catch {}
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d')
+  // Schreibtisch-Raster
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
+  g.fillStyle = '#000'
+  for (let y = 0; y < H; y += S * 3) for (let x = 0; x < W; x += S * 3) g.fillRect(x, y, S, S)
+  // Fenster + harter Schatten
+  const x0 = 72, y0 = 96, w = W - 144, h = H - 230
+  g.fillRect(x0 + 16, y0 + 16, w, h)
+  g.fillStyle = '#fff'; g.fillRect(x0, y0, w, h)
+  g.fillStyle = '#000'
+  g.lineWidth = 6; g.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6)
+  // Titelleiste mit Streifen
+  for (let y = y0 + 22; y < y0 + 78; y += 10) g.fillRect(x0 + 18, y, w - 36, 4)
+  g.fillRect(x0, y0 + 96, w, 6)
+  const label = r.book.title.slice(0, 34)
+  g.font = '700 40px "Pixelify Sans", monospace'
+  const lw = g.measureText(label).width + 48
+  g.fillStyle = '#fff'; g.fillRect(W / 2 - lw / 2, y0 + 14, lw, 72)
+  g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(label, W / 2, y0 + 52)
+  // Zitat
+  g.textAlign = 'left'; g.textBaseline = 'top'
+  const quote = `„${text.replace(/\s+/g, ' ').trim().slice(0, 600)}“`
+  const maxW = w - 120
+  const wrap = size => {
+    g.font = `400 ${size}px "IBM Plex Mono", monospace`
+    const lines = []; let line = ''
+    for (const word of quote.split(' ')) {
+      const t = line ? `${line} ${word}` : word
+      if (g.measureText(t).width > maxW && line) { lines.push(line); line = word } else line = t
+    }
+    if (line) lines.push(line)
+    return lines
+  }
+  let size = 56, lines = wrap(size)
+  while (size > 26 && lines.length * size * 1.4 > h - 330) lines = wrap(size -= 2)
+  lines.forEach((l, i) => g.fillText(l, x0 + 60, y0 + 150 + i * size * 1.4))
+  // Fußzeile im Fenster
+  g.fillRect(x0 + 60, y0 + h - 150, w - 120, 4)
+  g.font = '700 38px "Pixelify Sans", monospace'
+  g.fillText(r.book.author ? r.book.author.slice(0, 40) : 'Unbekannt', x0 + 60, y0 + h - 120)
+  g.font = '400 28px "IBM Plex Mono", monospace'
+  g.fillText(`${fmtPct(r.loc?.fraction ?? 0)} gelesen`, x0 + 60, y0 + h - 70)
+  g.font = '700 34px "Pixelify Sans", monospace'
+  g.fillStyle = '#fff'; g.fillRect(x0, H - 104, 290, 56)
+  g.fillStyle = '#000'; g.fillText('Lesezeichen', x0 + 16, H - 96)
+  // Alles hart schwellen: kein einziges Graupixel
+  const img = g.getImageData(0, 0, W, H), d = img.data
+  for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2] < 382 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255 }
+  g.putImageData(img, 0, 0)
+  return showQuote(c)
+}
+
+async function showQuote(c) {
   const blob = await new Promise(res => c.toBlob(res, 'image/png'))
   const url = URL.createObjectURL(blob)
   const file = new File([blob], `Zitat – ${r.book.title}.png`.replace(/[\\/:*?"<>|]/g, ''), { type: 'image/png' })
   const canShare = navigator.canShare?.({ files: [file] })
   const { action } = await dialog(`<h2>Zitat als Bild</h2>
-    <img src="${url}" alt="Vorschau des Zitat-Bilds" style="width:100%;border-radius:12px">
+    <img src="${url}" alt="Vorschau des Zitat-Bilds" style="width:100%;border-radius:var(--card-r,12px)">
     <div class="acts"><button class="btn ghost" value="cancel">Schließen</button>
     ${canShare ? '<button class="btn outline" value="share">Teilen</button>' : ''}
     <button class="btn primary" value="save">Herunterladen</button></div>`)

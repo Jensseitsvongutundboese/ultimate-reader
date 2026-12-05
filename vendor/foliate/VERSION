@@ -1,3 +1,4 @@
 foliate-js commit 78914aef4466eb960965702401634c2cb348e9b1 (MIT)
 Local patch: pdf.js exposes book.pdf (PDFDocumentProxy)
 Local patch: paginator.js View.render guards against missing document/body
+Local patch: paginator.js legt fehlendes <head> an

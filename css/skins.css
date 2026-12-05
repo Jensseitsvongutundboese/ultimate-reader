@@ -186,3 +186,179 @@
 .skin-card .pv { height: 64px; border-radius: 8px; display: flex; align-items: flex-end; gap: 5px; padding: 8px; overflow: hidden }
 .skin-card .pv i { display: block; width: 16px; border-radius: 2px }
 .skin-card small { font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.3 }
+
+/* ============ 1-BIT ============
+   Die Regel: Es gibt nur zwei Farben, Tinte und Papier. Kein Grau, keine Farbe,
+   keine Transparenz, keine Weichzeichnung, keine Bewegung. Jeder „Grauton“
+   entsteht aus einem Punkt- oder Linienraster, wie auf dem ersten Macintosh
+   oder im Zeitungsdruck. Dunkelmodus = dieselben zwei Farben, vertauscht.
+*/
+:root[data-skin=einbit] {
+  --ink: light-dark(#000, #fff);
+  --bg: light-dark(#fff, #000);
+  --panel: var(--bg);
+  --muted: var(--ink);
+  --line: var(--ink);
+  --brand: var(--ink);
+  --support: var(--ink);
+  --accent: var(--ink);
+  --hero: var(--bg); --hero-ink: var(--ink);
+  --btn-r: 0; --in-r: 0; --card-r: 0; --cover-r: 0;
+  --shadow: none;
+  --display: "Pixelify Sans", "Silkscreen", ui-monospace, monospace;
+  --ui: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Raster: 11 %, 25 %, 50 %, 75 %, Streifen */
+  --p11: conic-gradient(from 0deg at 1px 1px, var(--bg) 0 75%, var(--ink) 0) 0 0 / 3px 3px;
+  --p25: conic-gradient(var(--ink) 0 25%, var(--bg) 0) 0 0 / 2px 2px;
+  --p50: repeating-conic-gradient(var(--ink) 0 25%, var(--bg) 0 50%) 0 0 / 2px 2px;
+  --p75: conic-gradient(var(--bg) 0 25%, var(--ink) 0) 0 0 / 2px 2px;
+  --stripes: repeating-linear-gradient(var(--ink) 0 1px, var(--bg) 1px 3px);
+  --diag: repeating-linear-gradient(45deg, var(--ink) 0 1px, var(--bg) 0 5px);
+  scrollbar-color: var(--ink) var(--bg);
+}
+[data-skin=einbit] *, [data-skin=einbit] *::before, [data-skin=einbit] *::after { transition: none !important; animation: none !important; text-shadow: none !important }
+[data-skin=einbit] ::selection { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] :focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px }
+[data-skin=einbit] body { background: var(--p11); -webkit-font-smoothing: none; font-smooth: never }
+
+/* Menüleiste */
+[data-skin=einbit] .lib-head { background: var(--bg); backdrop-filter: none; border-bottom: 2px solid var(--ink); padding-block: 10px }
+[data-skin=einbit] .brand { color: var(--ink) }
+[data-skin=einbit] .brand h1 { font: 700 24px/1 var(--display); letter-spacing: 0 }
+[data-skin=einbit] .brand svg path[fill="var(--accent)"] { fill: var(--bg) }
+
+/* Bedienelemente */
+[data-skin=einbit] .btn { border: 2px solid transparent; font-weight: 600 }
+[data-skin=einbit] .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+[data-skin=einbit] .btn.primary:hover { filter: none; background: var(--bg); color: var(--ink) }
+[data-skin=einbit] .btn.ghost:hover, [data-skin=einbit] .btn.outline:hover { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .btn.outline { border-color: var(--ink) }
+[data-skin=einbit] .btn:active { background: var(--p50) !important; color: var(--ink) !important }
+[data-skin=einbit] input[type=search], [data-skin=einbit] input[type=text], [data-skin=einbit] input[type=url],
+[data-skin=einbit] input[type=password], [data-skin=einbit] select, [data-skin=einbit] textarea { border: 2px solid var(--ink); background: var(--bg) }
+[data-skin=einbit] input::placeholder { color: var(--ink); opacity: 1; font-style: italic }
+[data-skin=einbit] input[type=range] { -webkit-appearance: none; appearance: none; height: 14px; background: var(--bg); border: 2px solid currentColor; border-radius: 0 }
+[data-skin=einbit] input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 22px; background: currentColor; border: 2px solid var(--bg); outline: 2px solid currentColor; border-radius: 0 }
+[data-skin=einbit] input[type=range]::-moz-range-thumb { width: 12px; height: 20px; background: currentColor; border: 2px solid var(--bg); border-radius: 0 }
+[data-skin=einbit] #r-progress { color: var(--rfg, var(--ink)); background: var(--rbg, var(--bg)) }
+[data-skin=einbit] .shelves button { border: 2px solid var(--ink); background: var(--bg); font-family: var(--ui) }
+[data-skin=einbit] .shelves button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+[data-skin=einbit] .shelves .count { opacity: 1 }
+[data-skin=einbit] .goal .ring .bg { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2 }
+[data-skin=einbit] .goal .ring .fg { stroke: var(--ink) }
+
+/* Fenster: Rahmen, harter Schatten, Streifen-Titelleiste */
+[data-skin=einbit] .continue, [data-skin=einbit] .review {
+  position: relative; background: var(--bg); color: var(--ink); border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink); padding-top: 42px;
+}
+[data-skin=einbit] .continue::before, [data-skin=einbit] .review::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px;
+  border-bottom: 2px solid var(--ink);
+  background: linear-gradient(var(--bg), var(--bg)) 50% 50% / 0 0 no-repeat, var(--stripes);
+  background-clip: content-box; padding: 6px 8px; box-sizing: border-box;
+}
+[data-skin=einbit] .continue small:first-of-type, [data-skin=einbit] .review > small:first-child {
+  position: absolute; top: 3px; left: 50%; transform: translateX(-50%); z-index: 1;
+  padding: 0 10px; background: var(--bg); font: 700 14px/20px var(--display); color: var(--ink); white-space: nowrap
+}
+[data-skin=einbit] .continue h2 { font: 700 clamp(22px, 3.4vw, 34px)/1.1 var(--display) }
+[data-skin=einbit] .continue .bar { height: 12px; border: 2px solid var(--ink); background: var(--bg); border-radius: 0 }
+[data-skin=einbit] .continue .bar i { background: var(--p50) }
+[data-skin=einbit] .continue small { opacity: 1 }
+[data-skin=einbit] .continue .btn { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .continue img, [data-skin=einbit] .continue .ph, [data-skin=einbit] .continue .dz { box-shadow: none; border: 2px solid var(--ink); border-radius: 0 }
+[data-skin=einbit] .review blockquote { font: 500 clamp(16px, 2vw, 19px)/1.5 var(--ui) }
+[data-skin=einbit] .review .note { color: var(--ink); font-style: italic }
+[data-skin=einbit] .review small svg { display: none }
+
+/* Bücher */
+[data-skin=einbit] .grid { gap: 34px 26px }
+[data-skin=einbit] .book { background: none }
+[data-skin=einbit] .cover { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--bg) }
+[data-skin=einbit] .book:hover .cover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink) }
+[data-skin=einbit] .book:active .cover { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink) }
+[data-skin=einbit] .cover img.dz { image-rendering: pixelated; image-rendering: crisp-edges; object-fit: fill }
+@media (prefers-color-scheme: dark) { :root[data-skin=einbit]:not([data-theme=light]) .dz { filter: invert(1) } }
+:root[data-skin=einbit][data-theme=dark] .dz { filter: invert(1) }
+:root[data-skin=einbit][data-theme=light] .dz { filter: none }
+[data-skin=einbit] .cover img:not(.dz) { visibility: hidden } /* bis das Raster fertig ist */
+[data-skin=einbit] .ph { background: var(--diag); color: var(--ink); padding: 40px 12px 12px }
+[data-skin=einbit] .ph span:empty { display: none }
+[data-skin=einbit] .ph b, [data-skin=einbit] .ph span { background: var(--bg); border: 2px solid var(--ink); padding: 6px 8px; -webkit-line-clamp: 6 }
+[data-skin=einbit] .ph b { font: 700 15px/1.2 var(--display); display: block }
+[data-skin=einbit] .ph span { font-size: 11px; align-self: flex-start; opacity: 1 }
+[data-skin=einbit] .ph::after { background: var(--ink); right: 14px }
+[data-skin=einbit] .badge { background: var(--ink); color: var(--bg); border-radius: 0; font: 700 11px/1.4 var(--display); letter-spacing: 0 }
+[data-skin=einbit] .done-badge { background: var(--ink); color: var(--bg); border-radius: 0 }
+[data-skin=einbit] .more { background: var(--ink) !important; color: var(--bg) !important; border-radius: 0 !important }
+[data-skin=einbit] .grid.list .more { background: none !important; color: var(--ink) !important }
+[data-skin=einbit] .pbar { height: 8px; border: 1px solid var(--ink); background: var(--bg); border-radius: 0 }
+[data-skin=einbit] .pbar i { background: var(--p50) }
+[data-skin=einbit] .book .t { font: 600 14px/1.3 var(--ui) }
+[data-skin=einbit] .book .a { color: var(--ink); font-style: italic; font-size: 12px }
+[data-skin=einbit] .grid.list .book:hover { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .grid.list .book:hover .pbar { border-color: var(--bg) }
+[data-skin=einbit] .empty svg rect { fill: var(--ink) }
+[data-skin=einbit] .empty h2 { font: 700 clamp(26px, 5vw, 42px)/1.1 var(--display) }
+[data-skin=einbit] .empty p { color: var(--ink) }
+[data-skin=einbit] .drop { background: var(--p50); color: var(--ink) }
+[data-skin=einbit] .drop div { background: var(--bg); border: 3px dashed var(--ink); border-radius: 0 }
+
+/* Dialoge, Panels, Menüs = Fenster */
+[data-skin=einbit] .dlg, [data-skin=einbit] .panel, [data-skin=einbit] .menu, [data-skin=einbit] .tts-bar, [data-skin=einbit] .fn-pop {
+  border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 0; background: var(--bg); color: var(--ink)
+}
+[data-skin=einbit] .dlg::backdrop { background: conic-gradient(#000 0 25%, transparent 0) 0 0 / 2px 2px }
+[data-skin=einbit] .scrim { background: var(--p25) }
+[data-skin=einbit] .dlg h2, [data-skin=einbit] .panel h3 { display: flex; align-items: center; gap: 12px; font: 700 20px/1.2 var(--display) }
+[data-skin=einbit] .dlg h2::after { content: ""; flex: 1; height: 12px; background: var(--stripes) }
+[data-skin=einbit] .dlg p, [data-skin=einbit] .panel h3, [data-skin=einbit] .note-item small, [data-skin=einbit] .search-res small { color: var(--ink) }
+[data-skin=einbit] .stat { background: var(--bg); border: 2px solid var(--ink); border-radius: 0 }
+[data-skin=einbit] .stat span { color: var(--ink) }
+[data-skin=einbit] .stat b { font-family: var(--display) }
+[data-skin=einbit] .heat i { border-radius: 0; background: var(--bg); outline: 1px solid var(--ink); outline-offset: -1px }
+[data-skin=einbit] .heat i[data-l="1"] { background: var(--p11) }
+[data-skin=einbit] .heat i[data-l="2"] { background: var(--p25) }
+[data-skin=einbit] .heat i[data-l="3"] { background: var(--p50) }
+[data-skin=einbit] .heat i[data-l="4"] { background: var(--ink) }
+[data-skin=einbit] .skin-card { border-radius: 0; border-color: var(--ink) }
+[data-skin=einbit] .skin-card[aria-pressed=true] { box-shadow: 4px 4px 0 var(--ink) }
+[data-skin=einbit] .skin-card small { color: var(--ink) }
+[data-skin=einbit] .menu button:hover, [data-skin=einbit] .toc a:hover, [data-skin=einbit] .search-res:hover { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .toc a.cur { background: var(--p25); font-weight: 700 }
+[data-skin=einbit] .tabs button { color: var(--ink); font-family: var(--ui) }
+[data-skin=einbit] .tabs button[aria-selected=true] { border-color: var(--ink); background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .panel-head { border-bottom: 2px solid var(--ink) }
+[data-skin=einbit] .note-item { border-bottom: 1px dashed var(--ink) }
+[data-skin=einbit] .note-item blockquote { border-inline-start: 4px solid var(--ink) }
+[data-skin=einbit] .note-item p { background: var(--bg); border: 1px solid var(--ink); border-radius: 0 }
+[data-skin=einbit] .search-res mark { background: var(--ink); color: var(--bg); border-radius: 0 }
+[data-skin=einbit] .seg button { border: 2px solid var(--ink); border-radius: 0; background: var(--bg) }
+[data-skin=einbit] .seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); box-shadow: none }
+[data-skin=einbit] .swatch { border-radius: 0 !important; border: 2px solid var(--ink) }
+[data-skin=einbit] .toast { background: var(--bg); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); font-family: var(--ui) }
+
+/* Reader */
+[data-skin=einbit] .r-top { border-bottom: 2px solid var(--rfg, var(--ink)) }
+[data-skin=einbit] .r-bottom { border-top: 2px solid var(--rfg, var(--ink)); color: var(--rfg, var(--ink)); font-family: var(--ui) }
+[data-skin=einbit] .r-title strong { font: 700 15px/1.2 var(--display) }
+[data-skin=einbit] .r-title span { opacity: 1; font-style: italic }
+[data-skin=einbit] .tapzone:hover { background: var(--p25); opacity: 1; width: 6px }
+[data-skin=einbit] #r-bookmark.on svg { fill: currentColor; stroke: currentColor }
+[data-skin=einbit] #r-auto.on { background: var(--rfg, var(--ink)); color: var(--rbg, var(--bg)) }
+[data-skin=einbit] .viewer { --overlayer-highlight-opacity: 1; --overlayer-highlight-blend-mode: difference }
+[data-skin=einbit] .viewer.raster { filter: url(#ur-dither) }
+[data-skin=einbit] .sel-pop { background: var(--bg); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: 5px 5px 0 var(--ink) }
+[data-skin=einbit] .sel-pop .colors { border-bottom: 2px solid var(--ink) }
+[data-skin=einbit] .sel-pop .colors button { border-radius: 0; border: 2px solid var(--ink) }
+[data-skin=einbit] .sel-pop .colors [data-color=yellow] { background: var(--p11) }
+[data-skin=einbit] .sel-pop .colors [data-color=green] { background: var(--p25) }
+[data-skin=einbit] .sel-pop .colors [data-color=blue] { background: var(--p50) }
+[data-skin=einbit] .sel-pop .colors [data-color=pink] { background: var(--diag) }
+[data-skin=einbit] .sel-pop .colors .ul { color: var(--ink); text-decoration-color: var(--ink) }
+[data-skin=einbit] .sel-pop .acts button { color: var(--ink); border-radius: 0 }
+[data-skin=einbit] .sel-pop .acts button:hover { background: var(--ink); color: var(--bg) }
+[data-skin=einbit] .sel-pop .acts .danger { color: var(--ink); text-decoration: line-through }
+@media (prefers-color-scheme: dark) { :root[data-skin=einbit]:not([data-theme=light]) .dlg::backdrop { background: conic-gradient(#fff 0 25%, transparent 0) 0 0 / 2px 2px } }
+:root[data-skin=einbit][data-theme=dark] .dlg::backdrop { background: conic-gradient(#fff 0 25%, transparent 0) 0 0 / 2px 2px }

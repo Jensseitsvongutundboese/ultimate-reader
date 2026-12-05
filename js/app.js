@@ -32,6 +32,8 @@ export const SKINS = {
   holzregal: { label: 'Holzregal', desc: 'Bücher stehen auf Nussbaum-Brettern', bg: '#3a2416', c: ['#c8913a', '#8e5a2e', '#f6e9d4'] },
   mitternacht: { label: 'Mitternacht', desc: 'Polarlicht, Glas und leuchtende Cover', bg: '#070b1a', c: ['#5ef2c2', '#7a7cff', '#3b1d6b'] },
   bonbon: { label: 'Bonbon', desc: 'Pastell, rund und verspielt', bg: '#fff1e8', c: ['#ff4f8b', '#7c5cff', '#2bb8a3'] },
+  einbit: { label: '1-Bit', desc: 'Nur Schwarz und Weiß. Jeder Grauton ist ein Punktraster.', bg: '#ffffff',
+    c: ['repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0/2px 2px', 'conic-gradient(#000 0 25%, #fff 0) 0 0/2px 2px', '#000'], border: true },
 }
 function applySkin(name) {
   if (!SKINS[name]) name = 'leinen'
@@ -39,12 +41,13 @@ function applySkin(name) {
   else document.documentElement.dataset.skin = name
   try { localStorage.setItem('skin', name) } catch {}
   setSetting('skin', name)
+  if (!isReading()) renderLibrary()
   if (!isReading()) document.querySelector('meta[name=theme-color]').content = cssColor()
 }
 const currentSkin = () => document.documentElement.dataset.skin || 'leinen'
 const skinPicker = () => `<div class="skins">${Object.entries(SKINS).map(([k, sk]) => `
   <button type="button" class="skin-card" data-skin="${k}" aria-pressed="${currentSkin() === k}">
-    <span class="pv" style="background:${sk.bg}">${sk.c.map((c, i) => `<i style="background:${c};height:${[44, 34, 50][i]}px"></i>`).join('')}</span>
+    <span class="pv" style="background:${sk.bg}${sk.border ? ';outline:2px solid #000;outline-offset:-2px' : ''}">${sk.c.map((c, i) => `<i style="background:${c};height:${[44, 34, 50][i]}px${sk.border ? ';outline:1px solid #000' : ''}"></i>`).join('')}</span>
     ${sk.label}<small>${sk.desc}</small></button>`).join('')}</div>`
 
 /* ---------- Lese-Kalender ---------- */

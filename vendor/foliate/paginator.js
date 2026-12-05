@@ -975,6 +975,9 @@ export class Paginator extends HTMLElement {
         if (src) {
             const view = this.#createView()
             const afterLoad = doc => {
+                // patched: Dokumente ohne <head> bekommen einen, damit Stile greifen
+                if (!doc.head && doc.documentElement) doc.documentElement.prepend(
+                    doc.createElementNS(doc.documentElement.namespaceURI || 'http://www.w3.org/1999/xhtml', 'head'))
                 if (doc.head) {
                     const $styleBefore = doc.createElement('style')
                     doc.head.prepend($styleBefore)

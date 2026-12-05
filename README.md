@@ -19,7 +19,7 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 - **Wörterbuch** (Wiktionary) plus Links zu Duden, DWDS, Wikipedia; **Übersetzen** über DeepL
 - **Fortschritt**: Prozent, Seite/Position, geschätzte Restlesezeit, Lesezeit-Statistik, Lesesträhne
 - **Synchronisierung** über WebDAV (Nextcloud, ownCloud, eigener Server …) inkl. optionalem Upload der Buchdateien; alternativ Sicherungsdatei exportieren/importieren. Zusammenführung pro Datensatz, neuere Änderung gewinnt, Löschungen werden mitsynchronisiert.
-- **5 App-Designs**: Leinen, Zeitung, Holzregal, Mitternacht, Bonbon (unter Einstellungen umschaltbar)
+- **6 App-Designs**: Leinen, Zeitung, Holzregal, Mitternacht, Bonbon und **1-Bit** (nur Schwarz und Weiß, Cover und Bilder werden live gerastert) (unter Einstellungen umschaltbar)
 - **Rückblick**: täglich wechselnde Auswahl deiner Markierungen in der Bibliothek
 - **Auto-Blättern**, **Einschlaf-Timer** fürs Vorlesen, **Blätter-Animation**, **Fußnoten-Popups**
 - **Zitat als Bild** zum Teilen, **Listenansicht**, **Lese-Kalender**, **Tagesziel**
