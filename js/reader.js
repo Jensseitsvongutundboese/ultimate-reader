@@ -1,14 +1,14 @@
 // Reader: rendert alle Formate über foliate-js, mit Markierungen, Notizen,
 // Lesezeichen, Suche, Wörterbuch, Vorlesen und Fortschrittsspeicherung.
 import { db, getSetting, setSetting } from './db.js'
-import { $, $$, esc, fmtPct, fmtDuration, fmtDate, toast, dialog, openPanel, closePanel, panelOpen, uid, download, confirmDialog } from './ui.js'
+import { $, $$, esc, fmtPct, fmtDuration, fmtDate, toast, dialog, openPanel, closePanel, panelOpen, uid, download, confirmDialog, cssColor } from './ui.js'
 import { loadFoliate } from './library.js'
 import { touch, fetchRemoteFile } from './sync.js'
 import { ReadAloud } from './tts.js'
 
 const DEFAULTS = {
   theme: 'auto', font: 'original', fontSize: 18, lineHeight: 1.5, margin: 6, maxWidth: 720,
-  justify: true, hyphenate: true, flow: 'paginated', columns: 2, pdfZoom: 'fit-page', pdfInvert: true, pdfSpread: 'none',
+  justify: true, hyphenate: true, flow: 'paginated', columns: 2, pdfZoom: 'fit-page', pdfInvert: true, pdfSpread: 'none', animated: true,
   brightness: 100,
 }
 export const THEMES = {
@@ -87,6 +87,7 @@ function applySettings() {
     R.setAttribute('zoom', settings.pdfZoom)
     return
   }
+  R.toggleAttribute('animated', !!settings.animated)
   R.setAttribute('flow', settings.flow)
   R.setAttribute('gap', `${settings.margin}%`)
   R.setAttribute('margin', '40px')
@@ -96,7 +97,7 @@ function applySettings() {
 }
 
 /* ---------------- Öffnen / Schließen ---------------- */
-export async function openBook(id, { onClose }) {
+export async function openBook(id, { onClose, goTo }) {
   await closeBook({ silent: true })
   const book = await db.get('books', id)
   if (!book) return toast('Buch nicht gefunden')
@@ -157,7 +158,7 @@ export async function openBook(id, { onClose }) {
     detail.data = Promise.resolve(detail.data).catch(e => { console.error(e); return '' })
   })
   applySettings()
-  await view.init({ lastLocation: book.cfi || null, showTextStart: !book.cfi })
+  await view.init({ lastLocation: goTo || book.cfi || null, showTextStart: !goTo && !book.cfi })
 
   book.lastOpenedAt = Date.now()
   touch(book, { progress: true })
@@ -171,6 +172,7 @@ export async function openBook(id, { onClose }) {
 
 export async function closeBook({ silent } = {}) {
   if (!r.view) return
+  stopAuto()
   r.tts?.stop()
   clearInterval(r.timer)
   await saveProgress(true)
@@ -185,7 +187,7 @@ export async function closeBook({ silent } = {}) {
   $('#reader').hidden = true
   $('#library').hidden = false
   document.title = 'Lesezeichen – Reader'
-  document.querySelector('meta[name=theme-color]').content = '#1d2b2a'
+  document.querySelector('meta[name=theme-color]').content = cssColor()
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
   const cb = r.onClose
   r.onClose = null
@@ -209,6 +211,7 @@ function onRelocate({ detail }) {
   detail.index = detail.section?.current ?? 0
   r.loc = detail
   r.lastActive = Date.now()
+  if (r.auto) r.auto.last = Date.now()
   $('#r-progress').value = fraction
   $('#r-pct').textContent = fmtPct(fraction)
   $('#r-chapter').textContent = tocItem?.label?.trim() || r.book.author || ''
@@ -474,6 +477,7 @@ async function onSelAction(act) {
       openExternal(`https://www.deepl.com/translator#auto/de/${encodeURIComponent(text.slice(0, 1500))}`)
       break
     case 'search': openSearch(text); break
+    case 'quote': quoteImage(text); break
     case 'speak':
       if (s?.range) r.tts.start(s.range); else r.tts.start()
       break
@@ -728,6 +732,7 @@ function renderSettings(body) {
       <div class="set-row"><span>Silbentrennung</span>${seg('hyphenate', [['true', 'An'], ['false', 'Aus']])}</div>
       <h3>Layout</h3>
       <div class="set-row"><span>Modus</span>${seg('flow', [['paginated', 'Seiten'], ['scrolled', 'Scrollen']])}</div>
+      <div class="set-row"><span>Blättern</span>${seg('animated', [['true', 'Mit Animation'], ['false', 'Sofort']])}</div>
       <div class="set-row"><span>Spalten</span>${seg('columns', [['1', 'Eine'], ['2', 'Zwei (breite Fenster)']])}</div>
       <div class="set-row"><span>Seitenrand</span>${range('margin', 0, 20, 1, ' %')}</div>
       <div class="set-row"><span>Textbreite</span>${range('maxWidth', 400, 1400, 20, ' px')}</div>
@@ -756,10 +761,99 @@ function renderSettings(body) {
   }
 }
 
+/* ---------------- Auto-Blättern ---------------- */
+function toggleAuto() { r.auto ? stopAuto() : startAuto() }
+function startAuto() {
+  if (!r.view) return
+  r.auto = { last: Date.now() }
+  r.auto.timer = setInterval(() => {
+    if (!r.view || document.visibilityState !== 'visible' || !$('#sel-pop').hidden || panelOpen()) { if (r.auto) r.auto.last = Date.now(); return }
+    const sec = Number($('#auto-sec').value) || 30
+    if (Date.now() - r.auto.last < sec * 1000) return
+    if ((r.loc?.fraction ?? 0) >= 0.999) { stopAuto(); return toast('Ende des Buchs erreicht') }
+    r.auto.last = Date.now()
+    r.view.next()
+  }, 500)
+  $('#auto-bar').hidden = false
+  $('#r-auto').classList.add('on')
+  toast('Auto-Blättern an. Jede manuelle Seite setzt den Zähler zurück.')
+}
+function stopAuto() {
+  if (!r.auto) return
+  clearInterval(r.auto.timer)
+  r.auto = null
+  $('#auto-bar').hidden = true
+  $('#r-auto').classList.remove('on')
+}
+
+/* ---------------- Zitat als Bild ---------------- */
+async function quoteImage(text) {
+  const W = 1080, H = 1350, pad = 96
+  const cs = getComputedStyle(document.documentElement)
+  const v = n => cs.getPropertyValue(n).trim()
+  const display = v('--display') || 'Georgia, serif'
+  const bg = cssColor('var(--brand)'), accent = cssColor('var(--accent)')
+  try { await document.fonts.ready } catch {}
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d')
+  const grad = g.createLinearGradient(0, 0, W, H)
+  grad.addColorStop(0, bg)
+  grad.addColorStop(1, '#0b0f0e')
+  g.fillStyle = grad
+  g.fillRect(0, 0, W, H)
+  g.fillStyle = accent
+  g.beginPath(); g.moveTo(W - 210, 0); g.lineTo(W - 130, 0); g.lineTo(W - 130, 170); g.lineTo(W - 170, 140); g.lineTo(W - 210, 170); g.closePath(); g.fill()
+  g.font = `700 260px ${display}`
+  g.fillStyle = 'rgba(255,255,255,.18)'
+  g.fillText('„', pad - 20, 300)
+  const quote = text.replace(/\s+/g, ' ').trim().slice(0, 700)
+  const wrap = size => {
+    g.font = `500 ${size}px ${display}`
+    const words = quote.split(' '), lines = []
+    let line = ''
+    for (const w of words) {
+      const t = line ? `${line} ${w}` : w
+      if (g.measureText(t).width > W - pad * 2 && line) { lines.push(line); line = w } else line = t
+    }
+    if (line) lines.push(line)
+    return lines
+  }
+  let size = 72, lines = wrap(size)
+  while (size > 30 && lines.length * size * 1.3 > H - 560) lines = wrap(size -= 4)
+  g.fillStyle = '#ffffff'
+  g.textBaseline = 'top'
+  const top = 330 + Math.max(0, (H - 560 - lines.length * size * 1.3) / 2)
+  lines.forEach((l, i) => g.fillText(l, pad, top + i * size * 1.3))
+  g.fillStyle = accent
+  g.fillRect(pad, H - 230, 90, 8)
+  g.fillStyle = '#ffffff'
+  g.font = `700 40px ${display}`
+  g.fillText(r.book.title.slice(0, 48), pad, H - 196)
+  g.font = `400 32px ${display}`
+  g.fillStyle = 'rgba(255,255,255,.75)'
+  if (r.book.author) g.fillText(r.book.author.slice(0, 60), pad, H - 140)
+  g.font = `600 26px ${display}`
+  g.fillStyle = 'rgba(255,255,255,.5)'
+  g.fillText('Lesezeichen', pad, H - 80)
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'))
+  const url = URL.createObjectURL(blob)
+  const file = new File([blob], `Zitat – ${r.book.title}.png`.replace(/[\\/:*?"<>|]/g, ''), { type: 'image/png' })
+  const canShare = navigator.canShare?.({ files: [file] })
+  const { action } = await dialog(`<h2>Zitat als Bild</h2>
+    <img src="${url}" alt="Vorschau des Zitat-Bilds" style="width:100%;border-radius:12px">
+    <div class="acts"><button class="btn ghost" value="cancel">Schließen</button>
+    ${canShare ? '<button class="btn outline" value="share">Teilen</button>' : ''}
+    <button class="btn primary" value="save">Herunterladen</button></div>`)
+  if (action === 'save') download(blob, file.name)
+  if (action === 'share') navigator.share({ files: [file], title: r.book.title }).catch(() => {})
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+
 /* ---------------- Tastatur & Bedienelemente ---------------- */
 function onKey(e) {
   if (!r.view || e.target.closest?.('input, textarea, select, dialog')) return
-  if (document.querySelector('#dlg[open]')) return
+  if (document.querySelector('#dlg[open]') || Date.now() - (globalThis.__dlgClosedAt || 0) < 400) return
   r.lastActive = Date.now()
   const k = e.key
   if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); r.view.goLeft() }
@@ -773,6 +867,7 @@ function onKey(e) {
   else if (k === 'a' || k === 'A') openSettings()
   else if (k === 'f' || k === 'F') toggleFullscreen()
   else if (k === 'n' || k === 'N') openContents('notes')
+  else if (k === 'p' || k === 'P') toggleAuto()
 }
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -787,6 +882,12 @@ export function initReader() {
   $('#r-bookmark').onclick = toggleBookmark
   $('#r-settings').onclick = openSettings
   $('#r-tts').onclick = () => r.tts?.toggle()
+  $('#r-auto').onclick = toggleAuto
+  $('#auto-stop').onclick = stopAuto
+  const sec = $('#auto-sec'), secV = $('#auto-sec-v')
+  try { sec.value = localStorage.getItem('autoSec') || 30 } catch {}
+  secV.textContent = `${sec.value} s`
+  sec.oninput = () => { secV.textContent = `${sec.value} s`; try { localStorage.setItem('autoSec', sec.value) } catch {} }
   $('#tap-left').onclick = () => r.view?.goLeft()
   $('#tap-right').onclick = () => r.view?.goRight()
   $('#r-progress').addEventListener('input', e => {

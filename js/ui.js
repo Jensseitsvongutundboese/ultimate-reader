@@ -38,7 +38,7 @@ export function dialog(html, { onOpen } = {}) {
       dlg.close()
       resolve({ action: value, data })
     })
-    dlg.addEventListener('close', () => resolve({ action: 'cancel', data: {} }), { once: true })
+    dlg.addEventListener('close', () => { globalThis.__dlgClosedAt = Date.now(); resolve({ action: 'cancel', data: {} }) }, { once: true })
     dlg.showModal()
     onOpen?.(dlg)
   })
@@ -130,4 +130,14 @@ export function download(blob, name) {
   document.body.append(a)
   a.click()
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000)
+}
+
+// Löst eine CSS-Farbe (z. B. var(--bg) mit light-dark()) in einen echten Farbwert auf.
+export function cssColor(value = 'var(--bg)') {
+  const el = document.createElement('i')
+  el.style.cssText = `position:absolute;visibility:hidden;color:${value}`
+  document.body.append(el)
+  const c = getComputedStyle(el).color
+  el.remove()
+  return c
 }

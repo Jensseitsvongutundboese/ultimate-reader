@@ -1,0 +1,188 @@
+/* App-Designs („Skins“). Aktiv über <html data-skin="...">.
+   leinen    – Standard (app.css): Flaschengrün-Leinen, Goldband
+   zeitung   – Schwarz auf Weiß, Signalrot, harte Kanten, dicke Linien
+   holzregal – Nussbaum-Regal, Bücher stehen auf Regalbrettern, Messing
+   mitternacht – Tiefblau mit Polarlicht, Glas-Flächen, leuchtende Cover
+   bonbon    – Pastell, runde Formen, verspielte Bewegungen
+*/
+
+/* ============ ZEITUNG ============ */
+:root[data-skin=zeitung] {
+  --bg: light-dark(#ffffff, #0d0d0d);
+  --panel: light-dark(#ffffff, #161616);
+  --ink: light-dark(#0d0d0d, #f2f2f2);
+  --muted: light-dark(#555, #a8a8a8);
+  --line: light-dark(#0d0d0d, #f2f2f2);
+  --brand: light-dark(#0d0d0d, #f2f2f2);
+  --support: #e4002b;
+  --accent: #e4002b;
+  --hero: #e4002b; --hero-ink: #ffffff;
+  --btn-r: 0; --in-r: 0; --card-r: 0; --cover-r: 0;
+  --shadow: none;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --ui: "Archivo", system-ui, Arial, sans-serif;
+}
+[data-skin=zeitung] .lib-head { border-bottom: 4px solid var(--ink); background: var(--bg); backdrop-filter: none }
+[data-skin=zeitung] .brand h1 { font-size: 30px; font-weight: 800; font-stretch: 112%; letter-spacing: -.03em }
+[data-skin=zeitung] .brand svg { color: var(--accent) }
+[data-skin=zeitung] .btn.primary { background: var(--accent); color: #fff }
+[data-skin=zeitung] .shelves button { border: 2px solid var(--ink); font-weight: 700 }
+[data-skin=zeitung] .shelves button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff }
+[data-skin=zeitung] .cover { border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink) }
+[data-skin=zeitung] .book:hover .cover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--accent) }
+[data-skin=zeitung] .book .t { font-weight: 800; font-size: 16px; line-height: 1.1 }
+[data-skin=zeitung] .grid { gap: 36px 24px }
+[data-skin=zeitung] .continue { border: 0; box-shadow: 8px 8px 0 var(--ink) }
+[data-skin=zeitung] .continue h2 { font-weight: 800; font-size: clamp(24px, 4vw, 40px); letter-spacing: -.02em }
+[data-skin=zeitung] .continue .bar i { background: #fff }
+[data-skin=zeitung] .pbar i { background: var(--accent) }
+[data-skin=zeitung] .ph { background: var(--ink); color: var(--bg) }
+[data-skin=zeitung] .ph b { font-size: 19px; font-weight: 800; letter-spacing: -.02em }
+[data-skin=zeitung] .ph::after { background: var(--accent) }
+[data-skin=zeitung] .dlg, [data-skin=zeitung] .panel, [data-skin=zeitung] .menu { border: 2px solid var(--ink); box-shadow: 10px 10px 0 color-mix(in srgb, var(--ink) 85%, transparent) }
+[data-skin=zeitung] .review { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); border-radius: 0; background: none }
+[data-skin=zeitung] .review blockquote { font-family: Georgia, serif; font-style: italic }
+[data-skin=zeitung] .empty h2 { font-weight: 800; font-size: clamp(30px, 6vw, 52px); letter-spacing: -.03em }
+
+/* ============ HOLZREGAL ============ */
+:root[data-skin=holzregal] {
+  color-scheme: dark;
+  --bg: #2a1a10;
+  --panel: #3a2618;
+  --ink: #f6e9d4;
+  --muted: #c9b08e;
+  --line: #5a3d27;
+  --brand: #c8913a;
+  --support: #8e5a2e;
+  --accent: #e0b25a;
+  --hero: #f3e3c3; --hero-ink: #3a2618;
+  --btn-r: 10px; --in-r: 8px; --card-r: 10px; --cover-r: 2px 5px 5px 2px;
+  --shadow: 0 2px 0 rgb(0 0 0 / .35), 0 10px 24px rgb(0 0 0 / .45);
+  --display: "Fraunces", Georgia, serif;
+}
+[data-skin=holzregal] body {
+  background:
+    repeating-linear-gradient(92deg, rgb(255 255 255 / .018) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 23px),
+    radial-gradient(ellipse at 50% -10%, #5b3a22, #2a1a10 70%) fixed;
+}
+[data-skin=holzregal] .lib-head { background: linear-gradient(#4a2f1c, #3a2416); border-bottom: 3px solid #1d110a; box-shadow: 0 6px 18px rgb(0 0 0 / .4) }
+[data-skin=holzregal] .brand h1 { font-weight: 800; font-size: 26px; color: var(--accent) }
+[data-skin=holzregal] .btn.primary { background: linear-gradient(#e2b660, #b9822f); color: #2a1a10; box-shadow: inset 0 1px 0 rgb(255 255 255 / .4) }
+[data-skin=holzregal] .shelves button { background: #3a2618; border-color: #5a3d27 }
+[data-skin=holzregal] .shelves button[aria-pressed=true] { background: var(--accent); color: #2a1a10; border-color: var(--accent) }
+[data-skin=holzregal] .grid { gap: 64px 26px; padding-top: 34px }
+[data-skin=holzregal] .grid.list { gap: 4px; padding-top: 24px }
+[data-skin=holzregal] .book::before { /* Regalbrett unter jedem Buch */
+  content: ""; position: absolute; z-index: -1; left: -14px; right: -14px; top: calc(150cqw - 2px); height: 16px;
+  background: linear-gradient(#a8743f, #7a4f28 55%, #4f3119); border-radius: 2px;
+  box-shadow: 0 10px 14px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .25);
+}
+[data-skin=holzregal] .cover { box-shadow: inset 5px 0 0 rgb(0 0 0 / .25), inset 7px 0 0 rgb(255 255 255 / .08), 4px -2px 10px rgb(0 0 0 / .5) }
+[data-skin=holzregal] .book:hover .cover { transform: translateY(-10px) rotate(-1.5deg) }
+[data-skin=holzregal] .pbar { margin-top: 18px; background: #1d110a }
+[data-skin=holzregal] .pbar i { background: var(--accent) }
+[data-skin=holzregal] .book .t { font-family: var(--display); font-size: 15px }
+[data-skin=holzregal] .continue { background: linear-gradient(135deg, #f6e9d4, #e7d2ad); border: 1px solid #c9a46a }
+[data-skin=holzregal] .continue .bar { background: rgb(58 38 24 / .2) }
+[data-skin=holzregal] .continue .bar i { background: #8e5a2e }
+[data-skin=holzregal] .continue .btn { background: #3a2618; color: #f6e9d4 }
+[data-skin=holzregal] .ph { background: linear-gradient(160deg, var(--c1), var(--c2)) }
+[data-skin=holzregal] .ph b { font-family: var(--display) }
+[data-skin=holzregal] .ph::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgb(224 178 90 / .55); border-radius: 2px; pointer-events: none }
+[data-skin=holzregal] .review { background: #f6e9d4; color: #3a2618 }
+[data-skin=holzregal] .review small, [data-skin=holzregal] .review .btn { color: #6b4a2c }
+[data-skin=holzregal] .review blockquote { font-family: var(--display) }
+
+/* ============ MITTERNACHT ============ */
+:root[data-skin=mitternacht] {
+  color-scheme: dark;
+  --bg: #070b1a;
+  --panel: rgb(20 28 56 / .92);
+  --ink: #eaf0ff;
+  --muted: #93a0c7;
+  --line: rgb(140 160 255 / .18);
+  --brand: #5ef2c2;
+  --support: #7a7cff;
+  --accent: #5ef2c2;
+  --hero: linear-gradient(120deg, #1d2b6b, #3b1d6b 60%, #0f4d4a); --hero-ink: #eaf0ff;
+  --btn-r: 14px; --in-r: 12px; --card-r: 22px; --cover-r: 10px;
+  --shadow: 0 10px 30px rgb(0 0 0 / .5);
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --ui: "Space Grotesk", system-ui, sans-serif;
+}
+[data-skin=mitternacht] body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgb(94 242 194 / .16), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(122 124 255 / .22), transparent 60%),
+    radial-gradient(1px 1px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 60%, #fff6, transparent),
+    radial-gradient(1px 1px at 40% 80%, #fff5, transparent), radial-gradient(1.5px 1.5px at 85% 20%, #fff9, transparent),
+    #070b1a fixed;
+}
+[data-skin=mitternacht] .lib-head { background: rgb(7 11 26 / .6); border-bottom-color: var(--line) }
+[data-skin=mitternacht] .brand { color: var(--accent); filter: drop-shadow(0 0 10px rgb(94 242 194 / .6)) }
+[data-skin=mitternacht] .btn.primary { background: linear-gradient(120deg, #5ef2c2, #7a7cff); color: #070b1a; box-shadow: 0 0 24px rgb(94 242 194 / .35) }
+[data-skin=mitternacht] .shelves button { background: rgb(255 255 255 / .04); border-color: var(--line); backdrop-filter: blur(8px) }
+[data-skin=mitternacht] .shelves button[aria-pressed=true] { background: var(--accent); color: #070b1a; border-color: var(--accent); box-shadow: 0 0 18px rgb(94 242 194 / .45) }
+[data-skin=mitternacht] .continue { background: var(--hero); border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 20px 60px rgb(59 29 107 / .5) }
+[data-skin=mitternacht] .continue .bar i { background: linear-gradient(90deg, #5ef2c2, #7a7cff); box-shadow: 0 0 12px #5ef2c2 }
+[data-skin=mitternacht] .continue .btn { background: #eaf0ff; color: #1d2b6b }
+[data-skin=mitternacht] .cover { box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 14px 30px rgb(0 0 0 / .6) }
+[data-skin=mitternacht] .book:hover .cover { transform: translateY(-6px) scale(1.02); box-shadow: 0 0 0 1px rgb(94 242 194 / .5), 0 0 36px rgb(94 242 194 / .35), 0 18px 40px rgb(0 0 0 / .6) }
+[data-skin=mitternacht] .pbar i { background: linear-gradient(90deg, #5ef2c2, #7a7cff) }
+[data-skin=mitternacht] .ph { background: linear-gradient(160deg, #1d2b6b, #3b1d6b) }
+[data-skin=mitternacht] .ph::after { background: var(--accent); box-shadow: 0 0 12px var(--accent) }
+[data-skin=mitternacht] .panel, [data-skin=mitternacht] .dlg, [data-skin=mitternacht] .menu { backdrop-filter: blur(18px); border: 1px solid var(--line) }
+[data-skin=mitternacht] .review { background: rgb(255 255 255 / .04); border: 1px solid var(--line); backdrop-filter: blur(10px) }
+
+/* ============ BONBON ============ */
+:root[data-skin=bonbon] {
+  --bg: light-dark(#fff1e8, #2a1630);
+  --panel: light-dark(#ffffff, #3a2142);
+  --ink: light-dark(#3a1f4a, #ffe9f2);
+  --muted: light-dark(#8a6a96, #d6b4d8);
+  --line: light-dark(#f6d3c4, #57345f);
+  --brand: #ff4f8b;
+  --support: #2bb8a3;
+  --accent: #ffc23d;
+  --hero: #7c5cff; --hero-ink: #ffffff;
+  --btn-r: 999px; --in-r: 18px; --card-r: 28px; --cover-r: 18px;
+  --shadow: 0 6px 0 light-dark(#f2c6b3, #1a0c1e);
+  --display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --ui: "Fredoka", "Nunito", system-ui, sans-serif;
+}
+[data-skin=bonbon] body { background: radial-gradient(circle at 15% 10%, light-dark(#ffe0ee, #3d1c45) 0 18%, transparent 19%), radial-gradient(circle at 90% 30%, light-dark(#dff7ef, #1f3340) 0 14%, transparent 15%), var(--bg) fixed }
+[data-skin=bonbon] .lib-head { background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 0 }
+[data-skin=bonbon] .brand { color: var(--brand) }
+[data-skin=bonbon] .brand h1 { font-weight: 700; font-size: 26px }
+[data-skin=bonbon] .btn.primary { background: var(--brand); box-shadow: 0 5px 0 #c92a63 }
+[data-skin=bonbon] .btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #c92a63 }
+[data-skin=bonbon] .shelves button { border: 0; background: var(--panel); box-shadow: 0 3px 0 var(--line); font-weight: 600 }
+[data-skin=bonbon] .shelves button[aria-pressed=true] { background: var(--support); color: #fff; box-shadow: 0 3px 0 #1d8a7a }
+[data-skin=bonbon] .cover { box-shadow: 0 8px 0 light-dark(#f2c6b3, #1a0c1e) }
+[data-skin=bonbon] .book:nth-child(odd):hover .cover { transform: translateY(-8px) rotate(-3deg) }
+[data-skin=bonbon] .book:nth-child(even):hover .cover { transform: translateY(-8px) rotate(3deg) }
+[data-skin=bonbon] .cover { transition: transform .35s cubic-bezier(.34, 1.8, .6, 1) }
+[data-skin=bonbon] .pbar { height: 8px; border-radius: 4px }
+[data-skin=bonbon] .pbar i { background: linear-gradient(90deg, var(--brand), var(--accent)); border-radius: 4px }
+[data-skin=bonbon] .book .t { font-weight: 600; font-size: 15px }
+[data-skin=bonbon] .continue { box-shadow: 0 8px 0 #5536d6 }
+[data-skin=bonbon] .continue .bar i { background: var(--accent) }
+[data-skin=bonbon] .ph { background: linear-gradient(160deg, var(--brand), #7c5cff) }
+[data-skin=bonbon] .ph::after { background: var(--accent); clip-path: circle(50%); width: 22px; height: 22px; top: 10px; right: 10px }
+[data-skin=bonbon] .badge { border-radius: 999px; background: #fff; color: #3a1f4a }
+[data-skin=bonbon] .review { background: var(--panel); box-shadow: var(--shadow) }
+[data-skin=bonbon] .empty svg rect { rx: 10px }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin] .cover { transition: none !important }
+  [data-skin] .book:hover .cover { transform: none !important }
+}
+
+/* Design-Auswahl */
+.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
+.skin-card { position: relative; display: grid; gap: 6px; padding: 8px; border-radius: 14px; border: 2px solid var(--line); background: none; cursor: pointer; text-align: start; font-size: 14px; font-weight: 600 }
+.skin-card[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) }
+.skin-card .pv { height: 64px; border-radius: 8px; display: flex; align-items: flex-end; gap: 5px; padding: 8px; overflow: hidden }
+.skin-card .pv i { display: block; width: 16px; border-radius: 2px }
+.skin-card small { font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.3 }

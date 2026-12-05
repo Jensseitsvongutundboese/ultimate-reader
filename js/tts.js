@@ -60,6 +60,8 @@ export class ReadAloud {
     sel.onchange = () => { this.voiceURI = sel.value; save(); this.#restart() }
     rate.oninput = () => { this.rate = Number(rate.value); out.textContent = `${this.rate.toFixed(1).replace('.', ',')}×` }
     rate.onchange = () => { save(); this.#restart() }
+    const sleep = $('#tts-sleep')
+    sleep.onchange = () => this.setSleep(sleep.value)
   }
   #setState(s) { this.state = s; this.#onState?.(s) }
 
@@ -89,7 +91,23 @@ export class ReadAloud {
     this.#setState('playing')
     this.#speak(this.#view.tts.resume())
   }
+  setSleep(value) {
+    clearTimeout(this.sleepTimer)
+    this.sleepChapter = value === 'chapter'
+    const min = Number(value)
+    if (min > 0) {
+      this.sleepTimer = setTimeout(() => { this.stop(); toast('Einschlaf-Timer: Vorlesen beendet') }, min * 60000)
+      toast(`Vorlesen stoppt in ${min} Minuten`)
+    } else if (this.sleepChapter) toast('Vorlesen stoppt am Ende des Kapitels')
+  }
+  #resetSleep() {
+    clearTimeout(this.sleepTimer)
+    this.sleepChapter = false
+    const sel = document.getElementById('tts-sleep')
+    if (sel) sel.value = '0'
+  }
   stop() {
+    this.#resetSleep()
     this.#token++
     if (this.supported) speechSynthesis.cancel()
     this.#setState('stopped')
@@ -115,6 +133,7 @@ export class ReadAloud {
   #restart() { if (this.state === 'playing') { this.#token++; speechSynthesis.cancel(); this.resume() } }
 
   async #nextSection() {
+    if (this.sleepChapter) { this.stop(); return toast('Kapitelende: Vorlesen beendet') }
     const R = this.#view.renderer
     if (!R.nextSection) return this.stop()
     await R.nextSection()

@@ -123,7 +123,8 @@ export async function importSample() {
 }
 
 /* ---------- Rendering ---------- */
-const state = { shelf: 'all', query: '', sort: 'recent' }
+const ls = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
+const state = { shelf: 'all', query: '', sort: ls('sort', 'recent'), view: ls('view', 'grid'), reviewIdx: 0 }
 let coverUrls = []
 
 const statusOf = b => b.finished || b.fraction >= 0.995 ? 'done' : b.fraction > 0 ? 'reading' : 'new'
@@ -172,7 +173,8 @@ export async function renderLibrary() {
   contEl.hidden = !cont || !!state.query
   if (cont) {
     contEl.dataset.id = cont.id
-    contEl.innerHTML = `${cont.cover ? coverHTML(cont) : `<div class="ph" style="width:72px;aspect-ratio:2/3"></div>`}
+    const [c1, c2] = coverColors(cont.title)
+    contEl.innerHTML = `${cont.cover ? coverHTML(cont) : `<div class="ph" style="width:72px;aspect-ratio:2/3;padding:0;--c1:${c1};--c2:${c2}"></div>`}
       <div><small>Weiterlesen</small><h2>${esc(cont.title)}</h2>
       <div class="bar"><i style="width:${(cont.fraction * 100).toFixed(1)}%"></i></div>
       <small style="margin-top:6px">${fmtPct(cont.fraction)} gelesen${cont.author ? ' · ' + esc(cont.author) : ''}</small></div>
@@ -196,22 +198,65 @@ export async function renderLibrary() {
     .sort(sorters[state.sort])
 
   $('#empty').hidden = books.length > 0
+  $('#grid').classList.toggle('list', state.view === 'list')
+  $('#lib-view').innerHTML = state.view === 'list'
+    ? '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="7" rx="1"/><rect x="4" y="14" width="6" height="7" rx="1"/><rect x="14" y="14" width="6" height="7" rx="1"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+  $('#lib-view').title = state.view === 'list' ? 'Rasteransicht' : 'Listenansicht'
+  await renderReview(books)
   $('#grid').innerHTML = list.map(b => `
     <div class="book" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
       <div class="cover">${coverHTML(b)}
         <span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>
         ${statusOf(b) === 'done' ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ''}
-        <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
       </div>
+      <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
       <div class="pbar"><i style="width:${(b.fraction * 100).toFixed(1)}%"></i></div>
       <div class="t">${esc(b.title)}</div>
       <div class="a">${esc(b.author || 'Unbekannt')}</div>
     </div>`).join('') || (books.length ? `<p style="grid-column:1/-1;color:var(--muted)">Keine Treffer.</p>` : '')
 }
 
+/* ---------- Rückblick: tägliche Auswahl deiner Markierungen ---------- */
+let reviewList = []
+const dayHash = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h }
+async function renderReview(books) {
+  const el = $('#review')
+  const byId = new Map(books.map(b => [b.id, b]))
+  const today = new Date().toDateString()
+  reviewList = (await db.all('annotations'))
+    .filter(a => !a.deleted && a.type !== 'bookmark' && a.text && byId.has(a.bookId))
+    .sort((a, b) => dayHash(today + a.id) - dayHash(today + b.id))
+  el.hidden = !reviewList.length || !!state.query
+  if (el.hidden) return
+  const i = state.reviewIdx % reviewList.length
+  const a = reviewList[i]
+  const b = byId.get(a.bookId)
+  el.innerHTML = `<small><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Rückblick · ${i + 1} von ${reviewList.length}</small>
+    <blockquote>„${esc(a.text.slice(0, 500))}“</blockquote>
+    ${a.note ? `<div class="note">${esc(a.note.slice(0, 300))}</div>` : ''}
+    <div class="src">${esc(b.title)}${b.author ? ` · ${esc(b.author)}` : ''}</div>
+    <div class="row">
+      <button class="btn outline" data-rv="next">Nächste</button>
+      ${b.hasFile ? `<button class="btn ghost" data-rv="open" data-id="${esc(b.id)}" data-cfi="${esc(a.cfi)}">Im Buch zeigen</button>` : ''}
+    </div>`
+}
+
 export function initLibrary({ open }) {
+  $('#review').addEventListener('click', e => {
+    const btn = e.target.closest('[data-rv]')
+    if (!btn) return
+    if (btn.dataset.rv === 'next') { state.reviewIdx++; getBooks().then(renderReview) }
+    else open(btn.dataset.id, btn.dataset.cfi)
+  })
+  $('#lib-view').addEventListener('click', () => {
+    state.view = state.view === 'list' ? 'grid' : 'list'
+    try { localStorage.setItem('view', state.view) } catch {}
+    renderLibrary()
+  })
+  $('#lib-sort').value = state.sort
   $('#lib-search').addEventListener('input', e => { state.query = e.target.value; renderLibrary() })
-  $('#lib-sort').addEventListener('change', e => { state.sort = e.target.value; renderLibrary() })
+  $('#lib-sort').addEventListener('change', e => { state.sort = e.target.value; try { localStorage.setItem('sort', state.sort) } catch {} ; renderLibrary() })
   $('#shelves').addEventListener('click', e => {
     const b = e.target.closest('[data-shelf]')
     if (b) { state.shelf = b.dataset.shelf; renderLibrary() }

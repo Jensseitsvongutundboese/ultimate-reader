@@ -9,7 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Fraunces:opsz,wght@9..144,600..800&family=Fredoka:wght@500..700&family=Space+Grotesk:wght@500..700&display=swap">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skins.css">
+<script>try { const s = localStorage.getItem('skin'); if (s && s !== 'leinen') document.documentElement.dataset.skin = s } catch {}</script>
 </head>
 <body>
 
@@ -24,6 +29,7 @@
       <label class="search-box"><span class="sr">Bibliothek durchsuchen</span>
         <input id="lib-search" type="search" placeholder="Titel oder Autor suchen" autocomplete="off">
       </label>
+      <button id="lib-view" class="btn ghost icon" title="Ansicht wechseln"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <select id="lib-sort" aria-label="Sortierung">
         <option value="recent">Zuletzt gelesen</option>
         <option value="added">Zuletzt hinzugefügt</option>
@@ -48,6 +54,8 @@
   <nav class="shelves" id="shelves" aria-label="Regale"></nav>
 
   <div id="continue" class="continue" hidden></div>
+
+  <section id="review" class="review" hidden aria-label="Rückblick auf deine Markierungen"></section>
 
   <main id="grid" class="grid" aria-live="polite"></main>
 
@@ -78,6 +86,7 @@
     <div class="r-title"><strong id="r-title"></strong><span id="r-chapter"></span></div>
     <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+    <button class="btn ghost icon" id="r-auto" title="Auto-Blättern (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></button>
     <button class="btn ghost icon" id="r-tts" title="Vorlesen (R)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
     <button class="btn ghost icon" id="r-settings" title="Darstellung (A)"><svg viewBox="0 0 24 24"><path d="M4 19l5-14h2l5 14M6.5 13h7M17 19l2.5-7 2.5 7m-4.2-2h3.4"/></svg></button>
   </header>
@@ -85,6 +94,12 @@
   <div id="viewer" class="viewer"></div>
   <button class="tapzone left" id="tap-left" aria-label="Zurückblättern"></button>
   <button class="tapzone right" id="tap-right" aria-label="Weiterblättern"></button>
+
+  <div id="auto-bar" class="tts-bar auto-bar" hidden>
+    <span>Auto-Blättern</span>
+    <label class="tts-rate">alle <input type="range" id="auto-sec" min="5" max="120" step="5" value="30"><output id="auto-sec-v">30 s</output></label>
+    <button class="btn ghost icon" id="auto-stop" title="Stoppen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 
   <footer class="r-bar r-bottom">
     <span id="r-loc" class="r-loc"></span>
@@ -99,6 +114,10 @@
     <button class="btn ghost icon" data-tts="next" title="Nächster Absatz"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
     <select id="tts-voice" aria-label="Stimme"></select>
     <label class="tts-rate">Tempo <input type="range" id="tts-rate" min="0.5" max="3" step="0.1" value="1"><output id="tts-rate-v">1,0×</output></label>
+    <select id="tts-sleep" aria-label="Einschlaf-Timer" title="Einschlaf-Timer">
+      <option value="0">Kein Timer</option><option value="15">15 Min.</option><option value="30">30 Min.</option>
+      <option value="45">45 Min.</option><option value="60">60 Min.</option><option value="chapter">Ende des Kapitels</option>
+    </select>
     <button class="btn ghost icon" data-tts="stop" title="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 
@@ -126,6 +145,7 @@
       <button data-sel="translate">Übersetzen</button>
       <button data-sel="search">Suchen</button>
       <button data-sel="speak">Vorlesen ab hier</button>
+      <button data-sel="quote">Zitat-Bild</button>
       <button data-sel="delete" class="danger" hidden>Löschen</button>
     </div>
   </div>
