@@ -2,6 +2,8 @@
 
 **App öffnen:** https://jensseitsvongutundboese.github.io/ultimate-reader/
 
+**Version 2 mit „Schnitt“ (zum Vergleich):** https://jensseitsvongutundboese.github.io/ultimate-reader/v2/ – Quellcode im Branch `schnitt`, als eigenständige Kopie im Ordner `v2/`.
+
 Ein schneller, offline-fähiger Reader für **EPUB, PDF, MOBI, AZW/AZW3, FB2, CBZ und TXT** als Progressive Web App.
 Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App installieren.
 

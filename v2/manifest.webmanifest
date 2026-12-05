@@ -1,0 +1,28 @@
+{
+  "name": "Lesezeichen v2 (Schnitt)",
+  "short_name": "Lesezeichen v2",
+  "description": "EPUB, PDF, MOBI, AZW3, FB2, CBZ und TXT lesen – offline, mit Notizen, Vorlesen und Sync.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d2b2a",
+  "theme_color": "#1d2b2a",
+  "lang": "de",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [{
+    "action": "./",
+    "accept": {
+      "application/epub+zip": [".epub"],
+      "application/pdf": [".pdf"],
+      "application/x-mobipocket-ebook": [".mobi", ".azw", ".azw3"],
+      "application/x-fictionbook+xml": [".fb2"],
+      "application/vnd.comicbook+zip": [".cbz"],
+      "text/plain": [".txt"]
+    }
+  }]
+}
