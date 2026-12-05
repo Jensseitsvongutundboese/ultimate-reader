@@ -142,6 +142,7 @@ export async function openBook(id, { onClose }) {
   viewer.innerHTML = ''
   viewer.append(view)
   r.fixed = view.book.rendition?.layout === 'pre-paginated'
+  if (!book.cover) ensureCover(id, view.book)
   r.isPDF = !!view.book.pdf
 
   r.annotations = (await db.byIndex('annotations', 'bookId', id)).filter(a => !a.deleted)
@@ -150,6 +151,7 @@ export async function openBook(id, { onClose }) {
   view.addEventListener('create-overlay', onCreateOverlay)
   view.addEventListener('draw-annotation', onDrawAnnotation)
   view.addEventListener('show-annotation', onShowAnnotation)
+  view.addEventListener('link', onLink)
   view.addEventListener('external-link', e => { e.preventDefault(); window.open(e.detail.a.href, '_blank', 'noopener') })
   view.book.transformTarget?.addEventListener('data', ({ detail }) => {
     detail.data = Promise.resolve(detail.data).catch(e => { console.error(e); return '' })
@@ -174,6 +176,7 @@ export async function closeBook({ silent } = {}) {
   await saveProgress(true)
   await saveSession()
   hideSelPop()
+  hideFootnote()
   closePanel()
   r.view.close?.()
   r.view.remove()
@@ -187,6 +190,16 @@ export async function closeBook({ silent } = {}) {
   const cb = r.onClose
   r.onClose = null
   if (!silent) cb?.()
+}
+
+async function ensureCover(id, parsed) {
+  try {
+    const { makeCover } = await import('./library.js')
+    const cover = await makeCover(parsed)
+    if (!cover) return
+    const b = await db.get('books', id)
+    if (b && !b.cover) { b.cover = cover; await db.put('books', b) }
+  } catch (e) { console.warn('Cover', e) }
 }
 
 /* ---------------- Fortschritt & Statistik ---------------- */
@@ -329,6 +342,29 @@ function drawFixedAnnotations() {
     doc.body.append(layer)
   }
 }
+
+/* ---------------- Fußnoten ---------------- */
+let footnotes
+async function onLink(e) {
+  if (!footnotes) {
+    const { FootnoteHandler } = await import('../vendor/foliate/footnotes.js')
+    footnotes = new FootnoteHandler()
+    footnotes.addEventListener('before-render', ({ detail: { view } }) => {
+      $('#fn-body').replaceChildren(view)
+      $('#fn-pop').hidden = false
+      view.renderer.setAttribute('flow', 'scrolled')
+      view.renderer.setAttribute('margin', '0px')
+      view.renderer.setAttribute('gap', '5%')
+      view.renderer.setStyles?.(bookCSS())
+    })
+    footnotes.addEventListener('render', ({ detail: { view, href, type } }) => {
+      $('#fn-title').textContent = type === 'endnote' ? 'Endnote' : 'Fußnote'
+      $('#fn-go').onclick = () => { hideFootnote(); r.view.goTo(href) }
+    })
+  }
+  footnotes.handle(r.view.book, e)?.catch(err => { console.warn(err); r.view.goTo(e.detail.href) })
+}
+function hideFootnote() { $('#fn-pop').hidden = true; $('#fn-body').replaceChildren() }
 
 /* ---------------- Auswahl-Popup ---------------- */
 function checkSelection(doc, index) {
@@ -728,7 +764,7 @@ function onKey(e) {
   const k = e.key
   if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); r.view.goLeft() }
   else if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); r.view.goRight() }
-  else if (k === 'Escape') { if (!$('#sel-pop').hidden) hideSelPop(); else if (panelOpen()) closePanel(); else closeBook() }
+  else if (k === 'Escape') { if (!$('#fn-pop').hidden) hideFootnote(); else if (!$('#sel-pop').hidden) hideSelPop(); else if (panelOpen()) closePanel(); else closeBook() }
   else if (e.ctrlKey || e.metaKey || e.altKey) return
   else if (k === 't' || k === 'T') openContents()
   else if (k === '/') { e.preventDefault(); openSearch() }
@@ -745,6 +781,7 @@ function toggleFullscreen() {
 
 export function initReader() {
   $('#r-back').onclick = () => closeBook()
+  $('#fn-close').onclick = hideFootnote
   $('#r-toc').onclick = () => openContents()
   $('#r-search').onclick = () => openSearch()
   $('#r-bookmark').onclick = toggleBookmark

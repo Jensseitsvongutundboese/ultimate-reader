@@ -50,6 +50,11 @@ async function pdfCover(pdf) {
   return new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82))
 }
 
+export async function makeCover(book) {
+  let cover = book.pdf ? await pdfCover(book.pdf) : await book.getCover?.()
+  return cover ? shrinkImage(cover) : null
+}
+
 export async function importFiles(fileList) {
   const files = [...fileList]
   if (!files.length) return 0
@@ -72,8 +77,7 @@ export async function importFiles(fileList) {
       const m = book.metadata ?? {}
       let cover = null
       try {
-        cover = format === 'PDF' && book.pdf ? await pdfCover(book.pdf) : await book.getCover?.()
-        if (cover) cover = await shrinkImage(cover)
+        cover = await makeCover(book)
       } catch (e) { console.warn('Cover', e) }
       const now = Date.now()
       const record = {
