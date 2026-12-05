@@ -261,3 +261,104 @@ input[type=range] { accent-color: var(--brand) }
 .heat i[data-l="2"] { background: color-mix(in srgb, var(--brand) 60%, transparent) }
 .heat i[data-l="3"] { background: color-mix(in srgb, var(--brand) 85%, transparent) }
 .heat i[data-l="4"] { background: var(--accent) }
+
+/* ===== Schnitt: das Buch entlang eines Fadens neu lesen ===== */
+.r-track { flex: 1; position: relative; display: flex; align-items: center }
+.r-track #r-progress { width: 100%; position: relative; z-index: 1 }
+#r-strip { position: absolute; left: 8px; right: 8px; top: 2px; width: calc(100% - 16px); height: 9px; pointer-events: none; color: var(--rfg, var(--ink)) }
+.sel-pop .acts .thread { color: #f3c46b; font-weight: 600 }
+
+.exc-pill { position: absolute; z-index: 7; left: 50%; transform: translateX(-50%); bottom: calc(56px + var(--safe-b)); display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 5px; border-radius: 999px; background: #1f2423; color: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .3); max-width: calc(100vw - 16px); animation: pillIn .25s ease-out }
+.exc-pill button { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; font-size: 14px; font-weight: 600 }
+.exc-pill button:first-child { background: var(--accent); color: #1f2423 }
+.exc-pill button:hover:not(:first-child) { background: rgb(255 255 255 / .12) }
+.exc-pill svg { width: 18px; height: 18px }
+@keyframes pillIn { from { opacity: 0; transform: translate(-50%, 12px) } }
+
+.schnitt { --sn-bg: var(--rbg, var(--bg)); --sn-ink: var(--rfg, var(--ink)); --sn-soft: color-mix(in srgb, var(--sn-ink) 55%, transparent); --sn-line: color-mix(in srgb, var(--sn-ink) 14%, transparent);
+  position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column; background: var(--sn-bg); color: var(--sn-ink); animation: snIn .22s ease-out }
+@keyframes snIn { from { opacity: 0; transform: translateY(10px) } }
+@media (prefers-reduced-motion: reduce) { .schnitt, .exc-pill { animation: none } }
+.sn-head { display: flex; align-items: center; gap: 6px; min-height: calc(52px + var(--safe-t)); padding: var(--safe-t) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); border-bottom: 1px solid var(--sn-line) }
+.sn-title { flex: 1; display: flex; flex-direction: column; line-height: 1.2; overflow: hidden }
+.sn-title strong { font-size: 15px; letter-spacing: .02em }
+.sn-title span { font-size: 12px; color: var(--sn-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
+.sn-spoil { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sn-soft); padding-inline: 8px; cursor: pointer; white-space: nowrap }
+.sn-spoil input { accent-color: var(--accent); width: 16px; height: 16px }
+
+.sn-desk { padding: 12px max(16px, 4vw) 10px; border-bottom: 1px solid var(--sn-line); display: grid; gap: 10px; background: color-mix(in srgb, var(--sn-ink) 3%, var(--sn-bg)) }
+.sn-threads, .sn-suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.sn-suggest { max-height: 92px; overflow-y: auto }
+.sn-lbl { font-size: 12px; color: var(--sn-soft); margin-inline-end: 4px; width: 100% }
+.sn-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--sn-line); background: transparent; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer }
+.sn-chip:hover { border-color: var(--sn-soft) }
+.sn-chip .spark { width: 44px; height: 12px; fill: currentColor; opacity: .45 }
+.sn-chip .spark .veil { opacity: .35 }
+.sn-chip.on { cursor: default; padding-inline-end: 4px; background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 60%, transparent) }
+.sn-chip.on i { width: 10px; height: 10px; border-radius: 50%; background: var(--c) }
+.sn-chip.on small { font-weight: 400; color: var(--sn-soft); font-variant-numeric: tabular-nums }
+.sn-chip.on button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: none; color: inherit; cursor: pointer; font-size: 18px; line-height: 1; opacity: .6 }
+.sn-chip.on button:hover { opacity: 1; background: color-mix(in srgb, var(--sn-ink) 10%, transparent) }
+.sn-add input { min-height: 34px; width: 13em; padding: 4px 12px; border-radius: 999px; background: transparent; border: 1px dashed var(--sn-soft); color: inherit; font-size: 14px }
+.sn-mode { margin-inline-start: auto }
+.sn-mode button { min-height: 34px; background: transparent; color: inherit; border-color: var(--sn-line) }
+.sn-mode button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+
+.sn-score svg { display: block; width: 100%; height: calc(var(--n, 1) * 22px); cursor: crosshair; overflow: visible }
+.sn-score[data-lanes="1"] svg { --n: 1 } .sn-score[data-lanes="2"] svg { --n: 2 } .sn-score[data-lanes="3"] svg { --n: 3 }
+.sn-score[data-lanes="4"] svg { --n: 4 } .sn-score[data-lanes="5"] svg { --n: 5 } .sn-score[data-lanes="6"] svg { --n: 6 } .sn-score[data-lanes="7"] svg { --n: 7 }
+.sn-score svg g rect { fill: var(--c) }
+.sn-score svg g.meet rect { fill: var(--sn-ink) }
+.sn-score svg rect.veil { fill: var(--sn-ink); opacity: .14 }
+.sn-score svg .fog { fill: var(--sn-ink); opacity: .04 }
+.sn-score svg .chap { stroke: var(--sn-ink); stroke-opacity: .12; stroke-width: 1; vector-effect: non-scaling-stroke }
+.sn-score svg .now { stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke }
+.sn-legend { display: flex; gap: 14px; font-size: 11px; color: var(--sn-soft); margin-top: 4px }
+.sn-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-inline-end: 5px }
+
+.sn-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto }
+.sn-cut { max-width: 38em; margin: 0 auto; padding: 28px max(20px, 5vw) 120px; font: 400 clamp(17px, 1.1vw + 12px, 20px)/1.62 var(--book-font, Georgia, serif); hyphens: auto; -webkit-hyphens: auto }
+.sn-frag { position: relative; border-radius: 6px; margin-inline: -12px; padding: 2px 12px }
+.sn-frag p { margin: 0 0 .2em; text-align: justify; text-indent: 1.2em }
+.sn-frag:hover { background: color-mix(in srgb, var(--sn-ink) 4%, transparent) }
+.sn-frag.flash { animation: snFlash 1.6s ease-out }
+@keyframes snFlash { 0%, 30% { background: color-mix(in srgb, var(--accent) 28%, transparent) } }
+.sn-frag mark { color: inherit; background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 -2px 0 var(--c); border-radius: 2px; padding: 0 1px }
+.sn-go { position: absolute; right: -6.4em; top: 4px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border: 0; border-radius: 999px; background: none; color: var(--sn-soft); font: 600 12px var(--ui); cursor: pointer; opacity: 0; transition: opacity .15s }
+.sn-go svg { width: 14px; height: 14px }
+.sn-frag:hover .sn-go, .sn-go:focus-visible { opacity: 1 }
+.sn-go:hover { color: var(--sn-ink); background: color-mix(in srgb, var(--sn-ink) 8%, transparent) }
+@media (max-width: 1000px), (hover: none) {
+  .sn-go { position: static; opacity: .75; margin: 0 0 .4em auto; display: flex }
+}
+.sn-gap { display: flex; align-items: center; gap: 12px; margin: 1.1em 0; color: var(--sn-soft); font: 600 11px var(--ui); letter-spacing: .12em; text-transform: uppercase }
+.sn-gap::before, .sn-gap::after { content: ''; flex: 1; border-top: 1px dashed var(--sn-line) }
+.sn-ch { margin: 2em 0 .8em; text-align: center; font: 600 12px var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--sn-soft) }
+.sn-now { position: relative; margin: 1.6em 0; border-top: 2px solid var(--accent); text-align: center }
+.sn-now span { position: relative; top: -.85em; padding: 3px 12px; border-radius: 999px; background: var(--accent); color: #1f2423; font: 700 12px var(--ui); letter-spacing: .04em }
+.sn-veil { margin-top: 1.5em; padding: 22px; border-radius: 14px; text-align: center; font: 15px/1.5 var(--ui); color: var(--sn-soft);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sn-ink) 5%, transparent) 0 8px, transparent 8px 16px) }
+.sn-veil p { margin: 0 0 12px }
+.sn-veil .btn { color: var(--sn-ink); border-color: var(--sn-line) }
+.sn-wait { color: var(--sn-soft); font: 15px var(--ui); text-align: center; margin-top: 3em }
+.sn-empty { max-width: 32em; margin: 3em auto 0; text-align: center }
+.sn-empty h2 { font: 600 clamp(24px, 3vw, 32px)/1.2 var(--book-font, Georgia, serif); margin: 0 0 .6em }
+.sn-empty p { color: var(--sn-soft); font: 16px/1.6 var(--ui) }
+.sn-tip { position: fixed; z-index: 40; padding: 10px 12px; border-radius: 10px; background: #1f2423; color: #fff; font: 14px/1.45 var(--book-font, Georgia, serif); box-shadow: 0 10px 30px rgb(0 0 0 / .3); pointer-events: none }
+.sn-tip small { display: block; font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-bottom: 2px }
+@media (max-width: 640px) {
+  .sn-spoil { font-size: 0; gap: 0 } .sn-spoil::after { content: 'Spoiler'; font-size: 12px; margin-inline-start: 4px }
+  .sn-mode { margin-inline-start: 0 }
+  .sn-add input { width: 9em }
+}
+.sn-score svg, .sn-chip .spark { stroke: none }
+.sn-desk.has .sn-suggest { flex-wrap: nowrap; overflow-x: auto; max-height: none; scrollbar-width: thin; padding-bottom: 2px }
+.sn-desk.has .sn-lbl { width: auto; flex: none }
+.sn-desk.has .sn-chip:not(.on) { flex: none; min-height: 30px; font-size: 13px; font-weight: 500 }
+@media (max-width: 640px) {
+  .sn-desk { padding: 10px 14px 8px; gap: 8px; transition: padding .2s }
+  .sn-chip { min-height: 32px; font-size: 14px }
+  .sn-mode { width: 100%; flex-wrap: nowrap } .sn-mode button { flex: 1; min-height: 32px; font-size: 13px }
+  .schnitt.compact .sn-suggest, .schnitt.compact .sn-legend, .schnitt.compact .sn-add, .schnitt.compact .sn-mode { display: none }
+  .schnitt.compact .sn-score svg { height: calc(var(--n, 1) * 12px) }
+}
