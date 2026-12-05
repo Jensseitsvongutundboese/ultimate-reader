@@ -25,7 +25,8 @@ const strip = b => Object.fromEntries(Object.entries(b).filter(([k]) => !LOCAL_O
 export async function snapshot() {
   const books = (await db.all('books')).map(strip)
   const annotations = await db.all('annotations')
-  return { app: 'lesezeichen', version: 1, deviceId: await deviceId(), exportedAt: Date.now(), books, annotations }
+  const vocab = (await getSetting('vocab', [])) ?? []
+  return { app: 'lesezeichen', version: 1, deviceId: await deviceId(), exportedAt: Date.now(), books, annotations, vocab }
 }
 
 function mergeBook(local, remote) {
@@ -58,6 +59,7 @@ export async function mergeSnapshot(snap) {
     const la = await db.get('annotations', ra.id)
     if (!la || (ra.updatedAt ?? 0) > (la.updatedAt ?? 0)) { await db.put('annotations', ra); changed++ }
   }
+  if (snap.vocab) changed += await (await import('./vocab.js')).mergeVocab(snap.vocab)
   return changed
 }
 

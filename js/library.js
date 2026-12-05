@@ -4,6 +4,7 @@ import { $, esc, fmtPct, fmtDate, fmtSize, toast, menu, dialog, confirmDialog, c
 import { txtToFB2, sampleBook } from './convert.js'
 import { touch } from './sync.js'
 import { ditherURL } from './dither.js'
+import { renderVocabCard } from './vocab.js'
 
 export const isBit = () => document.documentElement.dataset.skin === 'einbit'
 const coverBlobs = new Map()
@@ -214,6 +215,8 @@ export async function renderLibrary() {
     : '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
   $('#lib-view').title = state.view === 'list' ? 'Rasteransicht' : 'Listenansicht'
   await renderReview(books)
+  await renderVocabCard()
+  if (state.query) $('#vocab').hidden = true
   $('#grid').innerHTML = list.map(b => `
     <div class="book" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
       <div class="cover">${coverHTML(b)}

@@ -2,6 +2,7 @@
 import { db, getSetting, setSetting } from './db.js'
 import { $, toast, dialog, esc, fmtDuration, fmtSize, cssColor } from './ui.js'
 import { initLibrary, renderLibrary, importFiles, importSample, getBooks } from './library.js'
+import { initVocab } from './vocab.js'
 import { initDiscover, openDiscover, setDiscoverOpen } from './discover.js'
 import { initReader, openBook, closeBook, isReading } from './reader.js'
 import { openSyncDialog, syncNow, syncConfig } from './sync.js'
@@ -147,6 +148,7 @@ function initDrop() {
 /* ---------- Start ---------- */
 async function main() {
   initLibrary({ open })
+  initVocab()
   initReader()
   initDrop()
   initDiscover()

@@ -525,24 +525,37 @@ function openExternal(url) {
 async function lookup(text) {
   const word = text.split(/\s+/).slice(0, 3).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
   const lang = (r.book.language || 'de').slice(0, 2)
+  // Satz und Stelle jetzt merken, bevor sich die Auswahl ändert
+  const sel = r.selection
+  const sentence = sel?.range ? (await import('./vocab.js')).sentenceAround(sel.range) : ''
+  let cfi = null
+  try { cfi = sel?.range ? r.view.getCFI(sel.index, sel.range) : sel?.cfi ?? null } catch {}
+  let def = ''
   const links = `<p style="font-size:14px">Mehr: <a href="https://${lang}.wiktionary.org/wiki/${encodeURIComponent(word)}" target="_blank" rel="noopener">Wiktionary</a> ·
     <a href="https://www.duden.de/suchen/dudenonline/${encodeURIComponent(word)}" target="_blank" rel="noopener">Duden</a> ·
     <a href="https://www.dwds.de/wb/${encodeURIComponent(word)}" target="_blank" rel="noopener">DWDS</a> ·
     <a href="https://${lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(word)}" target="_blank" rel="noopener">Wikipedia</a></p>`
-  dialog(`<h2>${esc(word)}</h2><div class="def" id="def-body"><p>Suche Bedeutung …</p></div>${links}
-    <div class="acts"><button class="btn primary" value="ok">Schließen</button></div>`)
+  const done = dialog(`<h2>${esc(word)}</h2><div class="def" id="def-body"><p>Suche Bedeutung …</p></div>${links}
+    <div class="acts"><button class="btn ghost" value="ok">Schließen</button><button class="btn primary" value="vocab">Als Vokabel merken</button></div>`)
   const body = document.getElementById('def-body')
   try {
-    const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word.toLowerCase() === word ? word : word)}?redirect=true`)
+    const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}?redirect=true`)
     if (!res.ok) throw new Error(res.status)
     const json = await res.json()
     const plain = h => new DOMParser().parseFromString(h, 'text/html').body.textContent
     const langs = Object.keys(json).sort((a, b) => (b === lang) - (a === lang) || (b === 'en') - (a === 'en'))
-    body.innerHTML = langs.slice(0, 3).map(l => json[l].map(e => `
+    def = langs.length ? json[langs[0]].flatMap(e => e.definitions.filter(d => d.definition).slice(0, 2).map(d => plain(d.definition).trim())).slice(0, 2).join('; ') : ''
+    if (body) body.innerHTML = langs.slice(0, 3).map(l => json[l].map(e => `
       <p><strong>${esc(e.language)}</strong> · <em>${esc(e.partOfSpeech)}</em></p>
       <ol>${e.definitions.filter(d => d.definition).slice(0, 5).map(d => `<li>${esc(plain(d.definition))}</li>`).join('')}</ol>`).join('')).join('') || '<p>Keine Bedeutung gefunden.</p>'
   } catch {
     if (body) body.innerHTML = `<p>Keine Bedeutung gefunden oder offline. Nutze die Links unten.</p>`
+  }
+  const { action } = await done
+  if (action === 'vocab') {
+    const { addCard } = await import('./vocab.js')
+    const { isNew } = await addCard({ word, lang, def, sentence, bookId: r.id, bookTitle: r.book.title, cfi })
+    toast(isNew ? `„${word}“ ist jetzt in deinen Vokabeln` : `„${word}“ war schon in deinen Vokabeln`)
   }
 }
 

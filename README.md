@@ -27,6 +27,7 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 - **KI-Lesehilfe** (Taste K) mit eigenem Claude-API-Schlüssel: „Was bisher geschah“ genau bis zur aktuellen Stelle ohne Spoiler, Kapitel zusammenfassen, Fragen zum Buch stellen, markierte Stelle erklären lassen. Der Schlüssel bleibt auf dem Gerät, der Buchtext geht nur bei Nutzung direkt an Anthropic.
 - **Texterkennung (OCR)** für eingescannte PDFs, offline auf dem Gerät (Tesseract, Deutsch und Englisch): danach kann man darin suchen, markieren, Notizen machen und die KI nutzen.
 - **Fokus-Lesen** (Taste W): ein Wort nach dem anderen mit festem Blickpunkt, 150–900 Wörter pro Minute, längere Pausen an Satzzeichen, Satz vor/zurück. Startet an der aktuellen Seite und springt beim Beenden genau zum letzten Wort.
+- **Vokabeltrainer**: Im Wörterbuch „Als Vokabel merken“ speichert Wort, Bedeutung und den Satz aus dem Buch. Üben mit Karteikarten und Wiederholung im richtigen Abstand (SM-2), Karte in der Bibliothek, Export für Anki, wird mitsynchronisiert.
 - **Offline** dank Service Worker, alle Daten in IndexedDB auf dem Gerät
 - **„Öffnen mit“** für installierte App (File Handling API)
 
