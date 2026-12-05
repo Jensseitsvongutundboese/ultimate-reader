@@ -26,6 +26,7 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 - **Entdecken**: kostenlose Bücher direkt in der App. Suche in über 70.000 Titeln von Project Gutenberg (Sprache, Thema, Beliebtheit) und beliebige **OPDS-Kataloge** (Calibre-Server, Kavita, Komga, Standard Ebooks, Feedbooks …) mit Anmeldung und Suche. Ein Klick legt das Buch in die Bibliothek. Blockt ein Server den Download (CORS), bietet die App den direkten Link an, optional lässt sich ein CORS-Proxy eintragen.
 - **KI-Lesehilfe** (Taste K) mit eigenem Claude-API-Schlüssel: „Was bisher geschah“ genau bis zur aktuellen Stelle ohne Spoiler, Kapitel zusammenfassen, Fragen zum Buch stellen, markierte Stelle erklären lassen. Der Schlüssel bleibt auf dem Gerät, der Buchtext geht nur bei Nutzung direkt an Anthropic.
 - **Texterkennung (OCR)** für eingescannte PDFs, offline auf dem Gerät (Tesseract, Deutsch und Englisch): danach kann man darin suchen, markieren, Notizen machen und die KI nutzen.
+- **Fokus-Lesen** (Taste W): ein Wort nach dem anderen mit festem Blickpunkt, 150–900 Wörter pro Minute, längere Pausen an Satzzeichen, Satz vor/zurück. Startet an der aktuellen Seite und springt beim Beenden genau zum letzten Wort.
 - **Offline** dank Service Worker, alle Daten in IndexedDB auf dem Gerät
 - **„Öffnen mit“** für installierte App (File Handling API)
 
@@ -58,6 +59,8 @@ Der Server muss Browser-Zugriffe (CORS) für den Ursprung der App erlauben, inkl
 | A | Darstellung |
 | F | Vollbild |
 | P | Auto-Blättern |
+| K | KI-Lesehilfe |
+| W | Fokus-Lesen (darin: Leertaste Start/Pause, ←/→ Satz, ↑/↓ Tempo) |
 | Esc | Zurück |
 
 ## Aufbau

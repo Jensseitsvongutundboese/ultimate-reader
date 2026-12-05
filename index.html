@@ -98,6 +98,7 @@
     <button class="btn ghost icon" id="r-ai" title="KI-Lesehilfe: Rückblick, Kapitel, Fragen (K)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
     <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+    <button class="btn ghost icon" id="r-rsvp" title="Fokus-Lesen: ein Wort nach dem anderen (W)"><svg viewBox="0 0 24 24"><path d="M3 12h4M17 12h4"/><path d="M12 4v3M12 17v3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
     <button class="btn ghost icon" id="r-auto" title="Auto-Blättern (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></button>
     <button class="btn ghost icon" id="r-tts" title="Vorlesen (R)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
     <button class="btn ghost icon" id="r-settings" title="Darstellung (A)"><svg viewBox="0 0 24 24"><path d="M4 19l5-14h2l5 14M6.5 13h7M17 19l2.5-7 2.5 7m-4.2-2h3.4"/></svg></button>
@@ -106,6 +107,8 @@
   <div id="viewer" class="viewer"></div>
   <button class="tapzone left" id="tap-left" aria-label="Zurückblättern"></button>
   <button class="tapzone right" id="tap-right" aria-label="Weiterblättern"></button>
+
+  <div id="rsvp" class="rsvp" hidden role="dialog" aria-label="Fokus-Lesen"></div>
 
   <div id="auto-bar" class="tts-bar auto-bar" hidden>
     <span>Auto-Blättern</span>

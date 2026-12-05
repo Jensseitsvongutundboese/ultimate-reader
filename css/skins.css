@@ -370,3 +370,6 @@
 [data-skin=einbit] .ai-q { background: var(--ink); color: var(--bg); border-radius: 0 }
 [data-skin=einbit] .ai-a { background: none; border: 2px solid var(--ink); border-radius: 0 }
 [data-skin=einbit] .ai-caret { animation: none; background: var(--ink) }
+[data-skin=einbit] .rsvp-word .o { color: var(--ink); text-decoration: underline 4px; text-underline-offset: 6px }
+[data-skin=einbit] .rsvp-guide { background: var(--ink) }
+[data-skin=einbit] .rsvp.playing .rsvp-top, [data-skin=einbit] .rsvp.playing .rsvp-bar { transition: none }

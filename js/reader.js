@@ -195,6 +195,7 @@ export async function closeBook({ silent } = {}) {
   r.tts?.stop()
   clearInterval(r.timer)
   r.ocrAbort?.abort(); r.ocrAbort = null; r.ocr = null
+  if (r.focus) { const f = r.focus; r.focus = null; f.onExit = null; f.exit() }
   await saveProgress(true)
   await saveSession()
   hideSelPop()
@@ -951,7 +952,7 @@ async function showQuote(c) {
 
 /* ---------------- Tastatur & Bedienelemente ---------------- */
 function onKey(e) {
-  if (!r.view || e.target.closest?.('input, textarea, select, dialog')) return
+  if (!r.view || r.focus || e.target.closest?.('input, textarea, select, dialog')) return
   if (document.querySelector('#dlg[open]') || Date.now() - (globalThis.__dlgClosedAt || 0) < 400) return
   r.lastActive = Date.now()
   const k = e.key
@@ -968,6 +969,7 @@ function onKey(e) {
   else if (k === 'n' || k === 'N') openContents('notes')
   else if (k === 'p' || k === 'P') toggleAuto()
   else if (k === 'k' || k === 'K') openAIPanel()
+  else if (k === 'w' || k === 'W') openFocus()
 }
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -979,6 +981,7 @@ export function initReader() {
   $('#fn-close').onclick = hideFootnote
   $('#r-toc').onclick = () => openContents()
   $('#r-ai').onclick = () => openAIPanel()
+  $('#r-rsvp').onclick = () => openFocus()
   $('#r-search').onclick = () => openSearch()
   $('#r-bookmark').onclick = toggleBookmark
   $('#r-settings').onclick = openSettings
@@ -1063,6 +1066,23 @@ async function startOCR({ fresh = false } = {}) {
   } finally {
     if (r.ocrAbort === ac) r.ocrAbort = null
   }
+}
+
+/* ---------- Fokus-Lesen ---------- */
+async function openFocus() {
+  if (!r.view || r.focus) return
+  stopAuto(); r.tts?.stop(); hideSelPop(); closePanel()
+  const { FocusReader } = await import('./rsvp.js')
+  const id = r.id
+  r.focus = new FocusReader({
+    view: r.view, loc: r.loc, isPDF: r.isPDF, ocrText: r.ocr?.pages?.map(p => p?.text ?? ''),
+    onExit: async target => {
+      r.focus = null
+      globalThis.__dlgClosedAt = Date.now()
+      if (target != null && r.id === id && r.view) await r.view.goTo(target)
+    },
+  })
+  if (!await r.focus.start()) { r.focus = null; toast('Hier gibt es keinen Text zum Fokus-Lesen.') }
 }
 
 /* ---------- KI ---------- */

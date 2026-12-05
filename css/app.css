@@ -328,3 +328,26 @@ a.btn { text-decoration: none; color: inherit }
 .ai-setup ol { padding-inline-start: 20px; font-size: 14px }
 .ai-note { font-size: 12px !important }
 @media (max-width: 480px) { .tabs button { padding: 0 9px } }
+
+/* Fokus-Lesen */
+.rsvp { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); padding: var(--safe-t) 0 0 }
+.rsvp-top { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 20px }
+.rsvp-title { font-weight: 700 }
+.rsvp-left { flex: 1; color: var(--muted); font-size: 14px; text-align: end }
+.rsvp-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none; padding: 0 16px }
+.rsvp-guide { width: 2px; height: 18px; background: var(--accent, var(--brand)); transform: translateX(-.04em) }
+.rsvp-word { display: grid; grid-template-columns: 1fr auto 1fr; width: min(92vw, 900px); font: 500 clamp(34px, 7vw, 64px)/1.25 var(--reading-font, Georgia, serif); white-space: pre; padding: 10px 0 }
+.rsvp-word .a { text-align: end }
+.rsvp-word .o { color: var(--accent-ink, #d0352c); font-weight: 700 }
+.rsvp-word .b { text-align: start }
+.rsvp-ctx { max-width: min(92vw, 680px); min-height: 4.5em; margin: 28px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; text-align: center }
+.rsvp-ctx mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline 2px var(--accent, var(--brand)) }
+.rsvp-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) }
+.rsvp-play { width: 56px; min-width: 56px; height: 56px; min-height: 56px; aspect-ratio: 1; padding: 0; border-radius: 50% }
+.rsvp-wpm { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-inline-start: 10px }
+.rsvp-wpm output { min-width: 6.5em }
+.rsvp-progress { height: 3px; background: var(--line) }
+.rsvp-progress i { display: block; height: 100%; background: var(--brand) }
+.rsvp.playing .rsvp-top, .rsvp.playing .rsvp-bar { opacity: .35; transition: opacity .3s }
+.rsvp.playing .rsvp-top:hover, .rsvp.playing .rsvp-bar:hover { opacity: 1 }
+@media (max-width: 520px) { .rsvp-wpm { margin: 0; width: 100%; justify-content: center } }
