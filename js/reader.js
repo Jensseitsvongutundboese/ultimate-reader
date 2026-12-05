@@ -5,6 +5,7 @@ import { $, $$, esc, fmtPct, fmtDuration, fmtDate, toast, dialog, openPanel, clo
 import { loadFoliate } from './library.js'
 import { touch, fetchRemoteFile } from './sync.js'
 import { ReadAloud } from './tts.js'
+import { initSchnitt, openSchnitt, closeSchnitt, schnittOpen, returnToSchnitt, schnittBookOpened, schnittBookClosed, schnittRelocate, pullThread, drawStrip } from './schnitt.js'
 
 const DEFAULTS = {
   theme: 'auto', font: 'original', fontSize: 18, lineHeight: 1.5, margin: 6, maxWidth: 720,
@@ -18,7 +19,7 @@ export const THEMES = {
   dark: { label: 'Dunkel', bg: '#1d2120', fg: '#d6dbd8', link: '#7cc4b2', dark: true },
   black: { label: 'Schwarz', bg: '#000000', fg: '#bfbfbf', link: '#7cc4b2', dark: true },
 }
-const FONTS = {
+export const FONTS = {
   original: { label: 'Original', css: null },
   serif: { label: 'Serif', css: 'Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif' },
   literata: { label: 'Literata', css: '"Literata", Georgia, serif', gf: 'Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400' },
@@ -165,6 +166,7 @@ export async function openBook(id, { onClose, goTo }) {
   await db.put('books', book)
 
   r.timer = setInterval(tick, 5000)
+  schnittBookOpened()
   r.tts = new ReadAloud(view, {
     onState: s => { $('#tts-bar').hidden = s === 'stopped'; $('[data-tts=toggle]').innerHTML = s === 'playing' ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>' },
   })
@@ -173,6 +175,8 @@ export async function openBook(id, { onClose, goTo }) {
 export async function closeBook({ silent } = {}) {
   if (!r.view) return
   stopAuto()
+  endExcursion()
+  schnittBookClosed()
   r.tts?.stop()
   clearInterval(r.timer)
   await saveProgress(true)
@@ -221,10 +225,14 @@ function onRelocate({ detail }) {
   else if (location) loc = `Pos. ${location.current + 1} / ${location.total}`
   const left = timeLeft(fraction)
   $('#r-loc').textContent = left ? `${loc} · ${left}` : loc
-  r.book.fraction = fraction
-  r.book.cfi = cfi
-  clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => saveProgress(), 1200)
+  if (r.excursion && ++r.excursion.turns > 7) adoptExcursion(true)
+  if (!r.excursion) {
+    r.book.fraction = fraction
+    r.book.cfi = cfi
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => saveProgress(), 1200)
+  }
+  schnittRelocate()
   updateBookmarkButton()
   if (r.fixed) setTimeout(drawFixedAnnotations, 300)
   if (panelOpen() && r.panelTab === 'toc') markCurrentTOC()
@@ -311,6 +319,7 @@ const toOverlay = a => ({ value: a.cfi, color: a.color })
 function onDrawAnnotation({ detail: { draw, annotation } }) {
   const c = annotation.color
   if (c === 'underline') draw(overlayerMod.underline, { color: COLORS.underline, width: 3 })
+  else if (c === 'flash') draw(overlayerMod.highlight, { color: COLORS.underline })
   else draw(overlayerMod.highlight, { color: COLORS[c] ?? c })
 }
 function onShowAnnotation({ detail: { value, range } }) {
@@ -478,6 +487,7 @@ async function onSelAction(act) {
       break
     case 'search': openSearch(text); break
     case 'quote': quoteImage(text); break
+    case 'thread': pullThread(text); break
     case 'speak':
       if (s?.range) r.tts.start(s.range); else r.tts.start()
       break
@@ -853,6 +863,7 @@ async function quoteImage(text) {
 /* ---------------- Tastatur & Bedienelemente ---------------- */
 function onKey(e) {
   if (!r.view || e.target.closest?.('input, textarea, select, dialog')) return
+  if (schnittOpen()) { if (e.key === 's' || e.key === 'S') closeSchnitt(); return }
   if (document.querySelector('#dlg[open]') || Date.now() - (globalThis.__dlgClosedAt || 0) < 400) return
   r.lastActive = Date.now()
   const k = e.key
@@ -868,6 +879,7 @@ function onKey(e) {
   else if (k === 'f' || k === 'F') toggleFullscreen()
   else if (k === 'n' || k === 'N') openContents('notes')
   else if (k === 'p' || k === 'P') toggleAuto()
+  else if (k === 's' || k === 'S') openSchnitt()
 }
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -883,6 +895,21 @@ export function initReader() {
   $('#r-settings').onclick = openSettings
   $('#r-tts').onclick = () => r.tts?.toggle()
   $('#r-auto').onclick = toggleAuto
+  $('#r-schnitt').onclick = () => openSchnitt()
+  $('#exc-pill').addEventListener('click', e => {
+    const a = e.target.closest('[data-exc]')?.dataset.exc
+    if (a === 'cut') { endExcursion(true); returnToSchnitt() }
+    if (a === 'home') endExcursion(true)
+    if (a === 'stay') adoptExcursion()
+  })
+  initSchnitt({
+    get view() { return r.view }, get id() { return r.id }, get book() { return r.book }, get loc() { return r.loc },
+    excursion: () => !!r.excursion,
+    front: readingFront,
+    look: () => ({ font: FONTS[settings.font]?.css }),
+    jump: excursion,
+  })
+  new ResizeObserver(() => drawStrip()).observe($('#r-strip'))
   $('#auto-stop').onclick = stopAuto
   const sec = $('#auto-sec'), secV = $('#auto-sec-v')
   try { sec.value = localStorage.getItem('autoSec') || 30 } catch {}
@@ -917,6 +944,44 @@ function onWheel(e) {
   r.wheelLock = true
   setTimeout(() => (r.wheelLock = false), 350)
   e.deltaY > 0 ? r.view.next() : r.view.prev()
+}
+
+/* ---------------- Ausflug aus dem Schnitt ins Buch ---------------- */
+// Ein Sprung aus dem Schnitt verschiebt nicht die eigene Leseposition. Erst wer
+// am Ausflugsort weiterliest (oder „Hier weiterlesen“ wählt), zieht um.
+async function excursion(target) {
+  if (!r.view) return
+  if (!r.excursion) r.excursion = { cfi: r.book.cfi, fraction: r.book.fraction, turns: 0 }
+  r.excursion.turns = 0
+  $('#exc-pill').hidden = false
+  await r.view.goTo(target)
+  r.excursion && (r.excursion.turns = 0)
+  if (typeof target === 'string' && !r.fixed) {
+    const flash = { value: target, color: 'flash' }
+    try { await r.view.addAnnotation(flash) } catch {}
+    setTimeout(() => { try { r.view?.deleteAnnotation(flash) } catch {} }, 2600)
+  }
+}
+function endExcursion(goHome) {
+  if (!r.excursion) return
+  const { cfi } = r.excursion
+  r.excursion = null
+  $('#exc-pill').hidden = true
+  if (goHome && cfi && r.view) r.view.goTo(cfi)
+}
+function adoptExcursion(auto) {
+  if (!r.excursion) return
+  r.excursion = null
+  $('#exc-pill').hidden = true
+  if (r.loc) { r.book.fraction = r.loc.fraction; r.book.cfi = r.loc.cfi; saveProgress() }
+  toast(auto ? 'Du liest jetzt hier weiter.' : 'Leseposition hierher verlegt')
+}
+// Wie weit wurde dieses Buch schon gelesen? Grenze für Spoiler im Schnitt.
+async function readingFront() {
+  if (!r.id) return 0
+  const sessions = await db.byIndex('sessions', 'bookId', r.id)
+  const cur = r.excursion ? r.excursion.fraction : (r.loc?.fraction ?? 0)
+  return Math.max(r.book?.fraction ?? 0, cur ?? 0, ...sessions.map(s => s.to ?? 0))
 }
 
 export const isReading = () => !!r.view

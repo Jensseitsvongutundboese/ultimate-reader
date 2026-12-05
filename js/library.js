@@ -324,6 +324,8 @@ async function removeBook(id) {
   const b = await db.get('books', id)
   if (!await confirmDialog('Buch löschen?', `„${b.title}“ wird von diesem Gerät entfernt. Markierungen bleiben für die Synchronisierung als gelöscht vermerkt.`, 'Löschen', true)) return
   await db.del('files', id)
+  await db.del('kv', `schnitt:${id}`)
+  await db.del('kv', `faeden:${id}`)
   // Tombstone für Sync behalten, Datei und Cover entfernen
   Object.assign(b, { deleted: true, cover: null, hasFile: false })
   touch(b)

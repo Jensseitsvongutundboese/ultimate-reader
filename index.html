@@ -84,6 +84,7 @@
     <button class="btn ghost icon" id="r-back" title="Zur Bibliothek (Esc)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button class="btn ghost icon" id="r-toc" title="Inhalt & Notizen (T)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <div class="r-title"><strong id="r-title"></strong><span id="r-chapter"></span></div>
+    <button class="btn ghost icon" id="r-schnitt" title="Schnitt: das Buch entlang einer Figur neu lesen (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4M14.5 12h.01"/></svg></button>
     <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
     <button class="btn ghost icon" id="r-auto" title="Auto-Blättern (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></button>
@@ -103,7 +104,8 @@
 
   <footer class="r-bar r-bottom">
     <span id="r-loc" class="r-loc"></span>
-    <input type="range" id="r-progress" min="0" max="1" step="any" value="0" aria-label="Fortschritt">
+    <div class="r-track"><canvas id="r-strip" aria-hidden="true"></canvas>
+      <input type="range" id="r-progress" min="0" max="1" step="any" value="0" aria-label="Fortschritt"></div>
     <span id="r-pct" class="r-pct">0 %</span>
   </footer>
 
@@ -119,6 +121,13 @@
       <option value="45">45 Min.</option><option value="60">60 Min.</option><option value="chapter">Ende des Kapitels</option>
     </select>
     <button class="btn ghost icon" data-tts="stop" title="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <!-- Ausflug aus dem Schnitt -->
+  <div id="exc-pill" class="exc-pill" hidden role="group" aria-label="Ausflug aus dem Schnitt">
+    <button data-exc="cut"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück zum Schnitt</button>
+    <button data-exc="home">Zu meiner Stelle</button>
+    <button data-exc="stay">Hier weiterlesen</button>
   </div>
 
   <!-- Fußnoten -->
@@ -146,6 +155,7 @@
       <button data-sel="search">Suchen</button>
       <button data-sel="speak">Vorlesen ab hier</button>
       <button data-sel="quote">Zitat-Bild</button>
+      <button data-sel="thread" class="thread">Faden ziehen</button>
       <button data-sel="delete" class="danger" hidden>Löschen</button>
     </div>
   </div>
