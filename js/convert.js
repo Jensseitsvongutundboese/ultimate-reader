@@ -8,7 +8,22 @@ function decodeText(buf) {
   catch { return new TextDecoder('windows-1252').decode(buf) }
 }
 
-const CHAPTER_RE = /^\s*(kapitel|chapter|teil|part|buch|book|prolog|epilog|prologue|epilogue|vorwort|nachwort)\b.{0,60}$|^\s*([IVXLC]+|\d{1,3})\.?\s*$/i
+// „Kapitel 3“, „Chapter IV“, aber auch „Erstes Kapitel“, „Sechsunddreißigstes Kapitel“, „Book the Second“
+const CHAPTER_RE = /^\s*(\p{L}+(tes|stes|ter|ster|te|ste)\s+)?(kapitel|chapter|teil|part|buch|book|prolog|epilog|prologue|epilogue|vorwort|nachwort)\b.{0,60}$|^\s*([IVXLC]+|\d{1,3})\.?\s*$/iu
+
+// Project-Gutenberg-Texte: Vorspann und Lizenz abtrennen, Titel und Autor übernehmen.
+function stripGutenberg(text) {
+  const start = text.match(/^\*{3}\s*START OF (THE|THIS) PROJECT GUTENBERG.*$/im)
+  if (!start) return { text }
+  const head = text.slice(0, start.index)
+  const meta = k => head.match(new RegExp(`^${k}:\\s*(.+)$`, 'im'))?.[1].trim()
+  let body = text.slice(start.index + start[0].length)
+  const end = body.search(/^\*{3}\s*END OF (THE|THIS) PROJECT GUTENBERG|^End of (the )?Project Gutenberg/im)
+  if (end > 0) body = body.slice(0, end)
+  body = body.replace(/^\s*(Produced by|This eBook was prepared)[\s\S]*?\n\s*\n/i, '')
+  return { text: body, title: meta('Title'), author: meta('Author'), lang: meta('Language') }
+}
+const LANGS = { german: 'de', deutsch: 'de', english: 'en', french: 'fr', italian: 'it', spanish: 'es', dutch: 'nl' }
 
 export function buildFB2({ title, author = '', lang = 'de', sections }) {
   const [first, ...rest] = author.trim().split(/\s+/)
@@ -23,8 +38,9 @@ export function buildFB2({ title, author = '', lang = 'de', sections }) {
 }
 
 export async function txtToFB2(file) {
-  const text = decodeText(await file.arrayBuffer()).replace(/\r\n?/g, '\n')
-  const title = file.name.replace(/\.[^.]+$/, '')
+  const pg = stripGutenberg(decodeText(await file.arrayBuffer()).replace(/\r\n?/g, '\n'))
+  const text = pg.text
+  const title = pg.title || file.name.replace(/\.[^.]+$/, '')
   // Absätze: Leerzeilen trennen; gibt es keine, dann jede Zeile ein Absatz
   const blocks = /\n\s*\n/.test(text) ? text.split(/\n\s*\n/) : text.split('\n')
   const sections = [{ title: '', paras: [] }]
@@ -35,7 +51,8 @@ export async function txtToFB2(file) {
     else sections.at(-1).paras.push(b)
   }
   if (!sections[0].paras.length && sections.length > 1) sections.shift()
-  const xml = buildFB2({ title, sections })
+  const lang = LANGS[(pg.lang || '').toLowerCase()] || 'de'
+  const xml = buildFB2({ title, author: pg.author || '', lang, sections })
   return new File([xml], `${title}.fb2`, { type: 'application/x-fictionbook+xml' })
 }
 
