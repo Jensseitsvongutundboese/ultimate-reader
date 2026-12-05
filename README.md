@@ -5,6 +5,17 @@
 Ein schneller, offline-fähiger Reader für **EPUB, PDF, MOBI, AZW/AZW3, FB2, CBZ und TXT** als Progressive Web App.
 Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App installieren.
 
+## Schnitt: ein Buch entlang eines Fadens neu lesen
+
+Tippe im Reader auf die Schere (oder **S**) und wähle eine Figur, einen Ort oder irgendein Wort. Lesezeichen setzt aus allen Stellen, an denen dieser Faden vorkommt, ein neues, durchgehend lesbares Buch zusammen: nur Crampas. Nur das Meer. Mit zwei Fäden und „Nur Begegnungen“ nur die Stellen, an denen sie zusammenkommen.
+
+- Die **Partitur** zeigt, wo jeder Faden durchs Buch läuft; Überfahren zeigt die Stelle, Klicken springt im Schnitt dorthin.
+- **Spoiler-Schutz:** Was hinter deiner Lesefront liegt, bleibt verhüllt, bis du es ausdrücklich aufdeckst.
+- **„Hier liest du gerade“** markiert im Schnitt deine Stelle. Ideal, wenn du nach einer Pause nicht mehr weißt, wer jemand war.
+- **Im Buch öffnen** springt an die Originalstelle, ohne deine Leseposition zu verschieben. „Zurück zum Schnitt“, „Zu meiner Stelle“ oder „Hier weiterlesen“.
+- Figuren und Orte werden lokal aus dem Text erkannt, ohne Internet und ohne Dienst. Gezogene Fäden erscheinen auch im Fortschrittsbalken.
+- Ein Wort im Text markieren → **Faden ziehen**.
+
 ## Funktionen
 
 - **Bibliothek** mit Covern, Regalen (Lese ich, Ungelesen, Gelesen, E-Books, PDFs, eigene Schlagwörter), Suche, Sortierung, „Weiterlesen“-Karte, Drag & Drop
@@ -53,6 +64,7 @@ Der Server muss Browser-Zugriffe (CORS) für den Ursprung der App erlauben, inkl
 | A | Darstellung |
 | F | Vollbild |
 | P | Auto-Blättern |
+| S | Schnitt (Faden ziehen) |
 | Esc | Zurück |
 
 ## Aufbau
@@ -65,7 +77,8 @@ js/library.js       Import, Metadaten, Cover, Regale
 js/reader.js        Reader, Markierungen, Suche, Einstellungen
 js/tts.js           Vorlesen
 js/sync.js          Zusammenführen, WebDAV, Sicherung
-js/convert.js       TXT → FB2, Beispielbuch
+js/schnitt.js       Schnitt: Buch-Index, Namenserkennung, Fäden, Partitur
+js/convert.js       TXT → FB2 (inkl. Gutenberg-Texte), Beispielbuch
 js/db.js            IndexedDB
 sw.js               Offline-Cache
 vendor/foliate/     foliate-js (MIT) inkl. pdf.js
