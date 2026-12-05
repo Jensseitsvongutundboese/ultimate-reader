@@ -24,6 +24,8 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 - **Auto-Blättern**, **Einschlaf-Timer** fürs Vorlesen, **Blätter-Animation**, **Fußnoten-Popups**
 - **Zitat als Bild** zum Teilen, **Listenansicht**, **Lese-Kalender**, **Tagesziel**
 - **Entdecken**: kostenlose Bücher direkt in der App. Suche in über 70.000 Titeln von Project Gutenberg (Sprache, Thema, Beliebtheit) und beliebige **OPDS-Kataloge** (Calibre-Server, Kavita, Komga, Standard Ebooks, Feedbooks …) mit Anmeldung und Suche. Ein Klick legt das Buch in die Bibliothek. Blockt ein Server den Download (CORS), bietet die App den direkten Link an, optional lässt sich ein CORS-Proxy eintragen.
+- **KI-Lesehilfe** (Taste K) mit eigenem Claude-API-Schlüssel: „Was bisher geschah“ genau bis zur aktuellen Stelle ohne Spoiler, Kapitel zusammenfassen, Fragen zum Buch stellen, markierte Stelle erklären lassen. Der Schlüssel bleibt auf dem Gerät, der Buchtext geht nur bei Nutzung direkt an Anthropic.
+- **Texterkennung (OCR)** für eingescannte PDFs, offline auf dem Gerät (Tesseract, Deutsch und Englisch): danach kann man darin suchen, markieren, Notizen machen und die KI nutzen.
 - **Offline** dank Service Worker, alle Daten in IndexedDB auf dem Gerät
 - **„Öffnen mit“** für installierte App (File Handling API)
 
@@ -76,4 +78,4 @@ vendor/foliate/     foliate-js (MIT) inkl. pdf.js
 
 ## Lizenzen
 
-foliate-js © John Factotum, MIT. pdf.js © Mozilla, Apache 2.0.
+foliate-js © John Factotum, MIT. pdf.js © Mozilla, Apache 2.0. tesseract.js und tesseract.js-core © Jerome Wu u. a., Apache 2.0, Sprachdaten von tesseract-ocr/tessdata (Apache 2.0).

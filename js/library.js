@@ -87,7 +87,7 @@ export async function importFiles(fileList, extra = {}) {
       const record = {
         ...(existing ?? {}),
         id, format,
-        title: langMap(m.title) || original.name.replace(/\.[^.]+$/, ''),
+        title: (t => t && !/^(about:blank|untitled|unbenannt|document)$/i.test(t.trim()) ? t : '')(langMap(m.title)) || original.name.replace(/\.[^.]+$/, ''),
         author: contributor(m.author) || '',
         language: Array.isArray(m.language) ? m.language[0] : (m.language || ''),
         publisher: contributor(m.publisher) || '',

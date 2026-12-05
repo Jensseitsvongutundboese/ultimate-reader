@@ -34,6 +34,8 @@ const render = async (page, doc, zoom) => {
         container, viewport,
     })
     await textLayer.render()
+    // patched: OCR-Textschicht für eingescannte Seiten (Lesezeichen)
+    try { await globalThis.__lesezeichenOCR?.(page.pageNumber - 1, doc) } catch (e) { console.warn(e) }
 
     // hide "offscreen" canvases appended to docuemnt when rendering text layer
     // https://github.com/mozilla/pdf.js/blob/642b9a5ae67ef642b9a8808fd9efd447e8c350e2/web/pdf_viewer.css#L51-L58

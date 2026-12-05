@@ -147,6 +147,11 @@ export async function openBook(id, { onClose, goTo }) {
     const { makeBook } = await loadFoliate()
     const parsed = await makeBook(f)
     if (parsed.rendition?.layout === 'pre-paginated' && parsed.pdf) parsed.rendition.spread = settings.pdfSpread
+    if (parsed.pdf) {
+      ocrMod = await import('./ocr.js')
+      r.ocr = await ocrMod.loadOCR(id)
+      globalThis.__lesezeichenOCR = (i, doc) => { if (r.ocr?.pages?.[i]) ocrMod.injectOCR(doc, r.ocr.pages[i]) }
+    }
     await view.open(parsed)
   } catch (e) {
     console.error(e)
@@ -177,6 +182,7 @@ export async function openBook(id, { onClose, goTo }) {
   touch(book, { progress: true })
   await db.put('books', book)
 
+  if (r.isPDF) offerOCR(id)
   r.timer = setInterval(tick, 5000)
   r.tts = new ReadAloud(view, {
     onState: s => { $('#tts-bar').hidden = s === 'stopped'; $('[data-tts=toggle]').innerHTML = s === 'playing' ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>' },
@@ -188,6 +194,7 @@ export async function closeBook({ silent } = {}) {
   stopAuto()
   r.tts?.stop()
   clearInterval(r.timer)
+  r.ocrAbort?.abort(); r.ocrAbort = null; r.ocr = null
   await saveProgress(true)
   await saveSession()
   hideSelPop()
@@ -494,6 +501,7 @@ async function onSelAction(act) {
       try { await navigator.clipboard.writeText(text); toast('Kopiert') } catch { toast('Kopieren nicht erlaubt') }
       break
     case 'define': lookup(text); break
+    case 'explain': hideSelPop(); openAIPanel({ tab: 'ask', ask: `Erkläre mir diese Stelle im Zusammenhang der Geschichte: »${text.slice(0, 1200)}«` }); break
     case 'translate':
       openExternal(`https://www.deepl.com/translator#auto/de/${encodeURIComponent(text.slice(0, 1500))}`)
       break
@@ -700,7 +708,8 @@ async function runSearch(q) {
     const pdf = r.view.book.pdf
     const needle = q.toLocaleLowerCase()
     for (let i = 1; i <= pdf.numPages && !r.searchAbort; i++) {
-      const text = (await (await pdf.getPage(i)).getTextContent()).items.map(t => t.str).join(' ')
+      let text = (await (await pdf.getPage(i)).getTextContent()).items.map(t => t.str).join(' ')
+      if (text.trim().length < 20 && r.ocr?.pages?.[i - 1]?.text) text = r.ocr.pages[i - 1].text.replace(/\s+/g, ' ')
       const low = text.toLocaleLowerCase()
       let pos = low.indexOf(needle), html = ''
       while (pos !== -1 && count < 500) {
@@ -745,6 +754,8 @@ function renderSettings(body) {
       <div class="set-row"><span>Seiten</span>${seg('pdfSpread', [['none', 'Einzelseite'], ['auto', 'Doppelseite']])}</div>
       ${isBit() ? `<div class="set-row"><span>1-Bit-Raster</span>${seg('raster', [['auto', 'An'], ['off', 'Aus']])}</div>` : ''}
       <div class="set-row"><span>Dunkelmodus</span>${seg('pdfInvert', [['true', 'Seiten invertieren'], ['false', 'Original']])}</div>
+      ${r.isPDF ? `<div class="set-row"><span>Texterkennung</span><div><button class="btn outline" id="ocr-run" ${r.ocrAbort ? 'disabled' : ''}>${r.ocrAbort ? 'Läuft …' : r.ocr?.done ? 'Erneut erkennen' : 'Text erkennen (OCR)'}</button>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Macht eingescannte Seiten durchsuchbar und markierbar. Läuft offline auf deinem Gerät.</p></div></div>` : ''}
     ` : `
       <h3>Schrift</h3>
       <div class="set-row"><span>Schriftart</span><select data-key="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" ${settings.font === k ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
@@ -765,6 +776,7 @@ function renderSettings(body) {
   const coerce = (key, v) => typeof DEFAULTS[key] === 'number' && key !== 'pdfZoom' ? Number(v) : typeof DEFAULTS[key] === 'boolean' ? v === 'true' : v
   body.onclick = e => {
     if (e.target.closest('[data-reset]')) { settings = { ...DEFAULTS }; saveSettings(); applySettings(); renderSettings(body); return }
+    if (e.target.closest('#ocr-run')) { const b = e.target.closest('#ocr-run'); b.disabled = true; b.textContent = 'Läuft …'; startOCR({ fresh: !!r.ocr?.done }); return }
     const b = e.target.closest('.seg button')
     if (!b) return
     const key = b.parentElement.dataset.key
@@ -955,6 +967,7 @@ function onKey(e) {
   else if (k === 'f' || k === 'F') toggleFullscreen()
   else if (k === 'n' || k === 'N') openContents('notes')
   else if (k === 'p' || k === 'P') toggleAuto()
+  else if (k === 'k' || k === 'K') openAIPanel()
 }
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -965,6 +978,7 @@ export function initReader() {
   $('#r-back').onclick = () => closeBook()
   $('#fn-close').onclick = hideFootnote
   $('#r-toc').onclick = () => openContents()
+  $('#r-ai').onclick = () => openAIPanel()
   $('#r-search').onclick = () => openSearch()
   $('#r-bookmark').onclick = toggleBookmark
   $('#r-settings').onclick = openSettings
@@ -1004,6 +1018,59 @@ function onWheel(e) {
   r.wheelLock = true
   setTimeout(() => (r.wheelLock = false), 350)
   e.deltaY > 0 ? r.view.next() : r.view.prev()
+}
+
+/* ---------- Texterkennung (OCR) ---------- */
+let ocrMod
+async function offerOCR(id) {
+  if (r.ocr?.done || !r.view?.book?.pdf) return
+  if (r.ocr?.pages?.length) return startOCR() // angefangen: still weitermachen
+  if (await getSetting('ocrAsked:' + id, false)) return
+  if (!await ocrMod.looksScanned(r.view.book.pdf)) return
+  await setSetting('ocrAsked:' + id, true)
+  if (r.id !== id) return
+  const ok = await confirmDialog('Eingescanntes PDF', 'Dieses PDF besteht aus Bildern, deshalb kannst du darin nicht suchen oder markieren. Soll Lesezeichen den Text erkennen? Das läuft auf deinem Gerät im Hintergrund, du kannst dabei weiterlesen.', 'Text erkennen')
+  if (ok && r.id === id) startOCR()
+}
+
+async function startOCR({ fresh = false } = {}) {
+  if (!r.view?.book?.pdf || r.ocrAbort) return
+  ocrMod ??= await import('./ocr.js')
+  const id = r.id, ac = new AbortController()
+  r.ocrAbort = ac
+  if (fresh) { await setSetting(ocrMod.ocrKey(id), null); r.ocr = null }
+  const lang = ocrMod.langFor(r.book)
+  try {
+    const state = await ocrMod.runOCR({
+      id, pdf: r.view.book.pdf, lang, signal: ac.signal,
+      onStatus: msg => { if (r.id === id) toast(msg, 60000) },
+      onPage: (i, page, done, total) => {
+        if (r.id !== id) return
+        r.ocr ??= { lang, pages: [] }
+        r.ocr.pages[i] = page
+        toast(`Texterkennung: ${done} von ${total} Seiten`, 60000)
+        const doc = r.fixedDocs?.get(i)
+        if (doc && ocrMod.injectOCR(doc, page)) drawFixedAnnotations()
+      },
+    })
+    if (r.id === id && !ac.signal.aborted) {
+      r.ocr = state
+      toast('Text erkannt. Du kannst jetzt suchen und markieren.', 4000)
+    }
+  } catch (e) {
+    console.error(e)
+    if (r.id === id) toast('Texterkennung fehlgeschlagen: ' + e.message, 6000)
+  } finally {
+    if (r.ocrAbort === ac) r.ocrAbort = null
+  }
+}
+
+/* ---------- KI ---------- */
+const aiContext = () => ({ id: r.id, view: r.view, book: r.book, loc: r.loc, isPDF: r.isPDF, ocrText: r.ocr?.pages?.map(p => p?.text ?? '') })
+async function openAIPanel(opts) {
+  if (!r.view) return
+  const { openAI } = await import('./ai.js')
+  return openAI(aiContext(), opts)
 }
 
 export const isReading = () => !!r.view
