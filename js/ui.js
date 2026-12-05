@@ -1,0 +1,133 @@
+// Gemeinsame UI-Helfer: Escaping, Toast, Dialoge, Menüs, Panel, Formatierung.
+
+export const $ = (sel, root = document) => root.querySelector(sel)
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+export const fmtPct = f => `${Math.round((f || 0) * 100)} %`
+export const fmtDate = ts => ts ? new Date(ts).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+export const fmtDuration = sec => {
+  sec = Math.round(sec || 0)
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60)
+  return h ? `${h} Std. ${m} Min.` : `${m} Min.`
+}
+export const fmtSize = b => b > 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`
+export const uid = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`)
+
+let toastTimer
+export function toast(msg, ms = 2800) {
+  const t = $('#toast')
+  t.textContent = msg
+  t.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (t.hidden = true), ms)
+}
+
+// Dialog: html ist vertrauenswürdiges Markup der App; Nutzerdaten vorher esc()-en.
+export function dialog(html, { onOpen } = {}) {
+  const dlg = $('#dlg')
+  dlg.innerHTML = `<form method="dialog">${html}</form>`
+  return new Promise(resolve => {
+    const form = dlg.querySelector('form')
+    form.addEventListener('submit', e => {
+      e.preventDefault()
+      const value = e.submitter?.value ?? 'ok'
+      const data = Object.fromEntries(new FormData(form))
+      dlg.close()
+      resolve({ action: value, data })
+    })
+    dlg.addEventListener('close', () => resolve({ action: 'cancel', data: {} }), { once: true })
+    dlg.showModal()
+    onOpen?.(dlg)
+  })
+}
+
+export async function confirmDialog(title, text, okLabel = 'OK', danger = false) {
+  const { action } = await dialog(`<h2>${esc(title)}</h2><p>${esc(text)}</p>
+    <div class="acts"><button class="btn ghost" value="cancel">Abbrechen</button>
+    <button class="btn ${danger ? 'primary danger-bg' : 'primary'}" value="ok" ${danger ? 'style="background:var(--danger)"' : ''}>${esc(okLabel)}</button></div>`)
+  return action === 'ok'
+}
+
+export function menu(x, y, items) {
+  closeMenu()
+  const m = document.createElement('div')
+  m.className = 'menu'
+  m.id = 'ctx-menu'
+  for (const it of items) {
+    const b = document.createElement('button')
+    b.textContent = it.label
+    if (it.danger) b.className = 'danger'
+    b.addEventListener('click', () => { closeMenu(); it.action() })
+    m.append(b)
+  }
+  document.body.append(m)
+  const r = m.getBoundingClientRect()
+  m.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`
+  m.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`
+  setTimeout(() => document.addEventListener('pointerdown', onDocDown), 0)
+  m.querySelector('button')?.focus()
+}
+function onDocDown(e) { if (!e.target.closest('#ctx-menu')) closeMenu() }
+export function closeMenu() {
+  document.getElementById('ctx-menu')?.remove()
+  document.removeEventListener('pointerdown', onDocDown)
+}
+
+// Seitenpanel mit Tabs. tabs: [{id, label, render(body)}]
+let panelOnClose
+export function openPanel(tabs, { side = 'left', active, onClose } = {}) {
+  const panel = $('#panel'), scrim = $('#scrim')
+  panel.classList.toggle('right', side === 'right')
+  const tabsEl = $('#panel-tabs')
+  tabsEl.innerHTML = ''
+  const body = $('#panel-body')
+  const select = id => {
+    for (const b of tabsEl.children) b.setAttribute('aria-selected', b.dataset.id === id)
+    body.innerHTML = ''
+    body.scrollTop = 0
+    tabs.find(t => t.id === id)?.render(body)
+  }
+  for (const t of tabs) {
+    const b = document.createElement('button')
+    b.role = 'tab'
+    b.dataset.id = t.id
+    b.textContent = t.label
+    b.addEventListener('click', () => select(t.id))
+    tabsEl.append(b)
+  }
+  panel.hidden = false
+  scrim.hidden = false
+  panelOnClose = onClose
+  select(active ?? tabs[0].id)
+  return { select, body }
+}
+export function closePanel() {
+  $('#panel').hidden = true
+  $('#scrim').hidden = true
+  panelOnClose?.()
+  panelOnClose = null
+}
+export const panelOpen = () => !$('#panel').hidden
+document.addEventListener('click', e => {
+  if (e.target.closest('#scrim') || e.target.closest('#panel [data-close]')) closePanel()
+})
+
+// Deterministische Coverfarben für Bücher ohne Cover
+const PALETTES = [['#1f5c50', '#0f2f29'], ['#2f6f8f', '#173a4c'], ['#7a3b2e', '#3d1d17'], ['#4b4a7a', '#24233d'], ['#6b5a2a', '#352d15'], ['#2e5e3a', '#16301d'], ['#7a2e55', '#3d172b']]
+export function coverColors(str) {
+  let h = 0
+  for (const c of String(str)) h = (h * 31 + c.codePointAt(0)) >>> 0
+  return PALETTES[h % PALETTES.length]
+}
+
+export function download(blob, name) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  document.body.append(a)
+  a.click()
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000)
+}

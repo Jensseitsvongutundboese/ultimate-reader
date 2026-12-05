@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b2a">
+<meta name="description" content="Ultimativer E-Book- und PDF-Reader: EPUB, PDF, MOBI, AZW3, FB2, CBZ, TXT – offline, mit Notizen, Vorlesen und Sync.">
+<title>Lesezeichen – Reader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ BIBLIOTHEK ============ -->
+<section id="library" class="view">
+  <header class="lib-head">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h9a3 3 0 0 1 3 3v19a3 3 0 0 0-3-3H6z" fill="currentColor" opacity=".55"/><path d="M26 5h-9a3 3 0 0 0-3 3v19a3 3 0 0 1 3-3h9z" fill="currentColor"/><path d="M20 5v9l2.5-2 2.5 2V5" fill="var(--accent)"/></svg>
+      <h1>Lesezeichen</h1>
+    </div>
+    <div class="lib-tools">
+      <label class="search-box"><span class="sr">Bibliothek durchsuchen</span>
+        <input id="lib-search" type="search" placeholder="Titel oder Autor suchen" autocomplete="off">
+      </label>
+      <select id="lib-sort" aria-label="Sortierung">
+        <option value="recent">Zuletzt gelesen</option>
+        <option value="added">Zuletzt hinzugefügt</option>
+        <option value="title">Titel A–Z</option>
+        <option value="author">Autor A–Z</option>
+        <option value="progress">Fortschritt</option>
+      </select>
+      <button id="lib-sync" class="btn ghost" title="Synchronisierung">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15m0 5v-5h5"/></svg>
+        <span>Sync</span>
+      </button>
+      <button id="lib-settings" class="btn ghost icon" title="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button id="lib-add" class="btn primary">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Bücher hinzufügen</span>
+      </button>
+      <input id="file-input" type="file" multiple hidden
+        accept=".epub,.pdf,.mobi,.azw,.azw3,.kf8,.prc,.fb2,.fbz,.cbz,.txt,application/epub+zip,application/pdf">
+    </div>
+  </header>
+
+  <nav class="shelves" id="shelves" aria-label="Regale"></nav>
+
+  <div id="continue" class="continue" hidden></div>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+
+  <div id="empty" class="empty" hidden>
+    <svg viewBox="0 0 240 160" aria-hidden="true">
+      <rect x="20" y="130" width="200" height="8" rx="2" fill="var(--line)"/>
+      <rect x="40" y="40" width="34" height="90" rx="3" fill="var(--accent)"/>
+      <rect x="78" y="56" width="26" height="74" rx="3" fill="var(--ink)" opacity=".75"/>
+      <rect x="108" y="30" width="38" height="100" rx="3" fill="var(--support)"/>
+      <rect x="150" y="62" width="28" height="68" rx="3" fill="var(--ink)" opacity=".4" transform="rotate(12 164 130)"/>
+    </svg>
+    <h2>Deine Bibliothek ist noch leer</h2>
+    <p>Zieh E-Books oder PDFs hierher oder wähle Dateien aus. Unterstützt: EPUB, PDF, MOBI, AZW3, FB2, CBZ und TXT. Alles bleibt offline auf deinem Gerät.</p>
+    <div class="row">
+      <button class="btn primary" data-act="add">Dateien auswählen</button>
+      <button class="btn ghost" data-act="sample">Beispielbuch laden</button>
+    </div>
+  </div>
+
+  <div id="drop" class="drop" hidden><div>Loslassen zum Importieren</div></div>
+</section>
+
+<!-- ============ READER ============ -->
+<section id="reader" class="view" hidden>
+  <header class="r-bar r-top">
+    <button class="btn ghost icon" id="r-back" title="Zur Bibliothek (Esc)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="btn ghost icon" id="r-toc" title="Inhalt & Notizen (T)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <div class="r-title"><strong id="r-title"></strong><span id="r-chapter"></span></div>
+    <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+    <button class="btn ghost icon" id="r-tts" title="Vorlesen (R)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+    <button class="btn ghost icon" id="r-settings" title="Darstellung (A)"><svg viewBox="0 0 24 24"><path d="M4 19l5-14h2l5 14M6.5 13h7M17 19l2.5-7 2.5 7m-4.2-2h3.4"/></svg></button>
+  </header>
+
+  <div id="viewer" class="viewer"></div>
+  <button class="tapzone left" id="tap-left" aria-label="Zurückblättern"></button>
+  <button class="tapzone right" id="tap-right" aria-label="Weiterblättern"></button>
+
+  <footer class="r-bar r-bottom">
+    <span id="r-loc" class="r-loc"></span>
+    <input type="range" id="r-progress" min="0" max="1" step="any" value="0" aria-label="Fortschritt">
+    <span id="r-pct" class="r-pct">0 %</span>
+  </footer>
+
+  <!-- TTS -->
+  <div id="tts-bar" class="tts-bar" hidden>
+    <button class="btn ghost icon" data-tts="prev" title="Vorheriger Absatz"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+    <button class="btn primary icon" data-tts="toggle" title="Pause/Weiter"><svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="btn ghost icon" data-tts="next" title="Nächster Absatz"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+    <select id="tts-voice" aria-label="Stimme"></select>
+    <label class="tts-rate">Tempo <input type="range" id="tts-rate" min="0.5" max="3" step="0.1" value="1"><output id="tts-rate-v">1,0×</output></label>
+    <button class="btn ghost icon" data-tts="stop" title="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <!-- Auswahl-Popup -->
+  <div id="sel-pop" class="sel-pop" hidden>
+    <div class="colors">
+      <button data-color="yellow" style="--c:#f7d84a" title="Gelb markieren"></button>
+      <button data-color="green" style="--c:#8fd694" title="Grün markieren"></button>
+      <button data-color="blue" style="--c:#8cc3f5" title="Blau markieren"></button>
+      <button data-color="pink" style="--c:#f59ac2" title="Rosa markieren"></button>
+      <button data-color="underline" class="ul" title="Unterstreichen">U</button>
+    </div>
+    <div class="acts">
+      <button data-sel="note">Notiz</button>
+      <button data-sel="copy">Kopieren</button>
+      <button data-sel="define">Wörterbuch</button>
+      <button data-sel="translate">Übersetzen</button>
+      <button data-sel="search">Suchen</button>
+      <button data-sel="speak">Vorlesen ab hier</button>
+      <button data-sel="delete" class="danger" hidden>Löschen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANELS ============ -->
+<aside id="panel" class="panel" hidden>
+  <div class="panel-head">
+    <div class="tabs" role="tablist" id="panel-tabs"></div>
+    <button class="btn ghost icon" data-close title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

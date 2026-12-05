@@ -1,0 +1,285 @@
+// Bibliothek: Import, Metadaten, Cover, Regale, Raster.
+import { db } from './db.js'
+import { $, esc, fmtPct, fmtDate, fmtSize, toast, menu, dialog, confirmDialog, coverColors, download } from './ui.js'
+import { txtToFB2, sampleBook } from './convert.js'
+import { touch } from './sync.js'
+
+const FOLIATE = '../vendor/foliate/view.js'
+let foliate
+export const loadFoliate = async () => (foliate ??= await import(FOLIATE))
+
+const EXT_FORMAT = { epub: 'EPUB', pdf: 'PDF', mobi: 'MOBI', azw: 'AZW', azw3: 'AZW3', kf8: 'AZW3', prc: 'MOBI', fb2: 'FB2', fbz: 'FB2', cbz: 'CBZ', txt: 'TXT' }
+const MIME = { EPUB: 'application/epub+zip', PDF: 'application/pdf', CBZ: 'application/vnd.comicbook+zip', FB2: 'application/x-fictionbook+xml' }
+
+export const langMap = x => !x ? '' : typeof x === 'string' ? x : Object.values(x)[0] ?? ''
+const contributor = c => Array.isArray(c) ? c.map(contributor).filter(Boolean).join(', ')
+  : typeof c === 'string' ? c : langMap(c?.name)
+
+async function hashBuffer(buf) {
+  try {
+    const d = await crypto.subtle.digest('SHA-256', buf)
+    return [...new Uint8Array(d).slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    // Fallback ohne SubtleCrypto: FNV-1a über Stichproben + Größe
+    const u = new Uint8Array(buf)
+    let h = 0x811c9dc5
+    const step = Math.max(1, Math.floor(u.length / 65536))
+    for (let i = 0; i < u.length; i += step) h = Math.imul(h ^ u[i], 16777619) >>> 0
+    return `f${h.toString(16)}${u.length.toString(16)}`
+  }
+}
+
+async function shrinkImage(blob, maxW = 420) {
+  try {
+    const bmp = await createImageBitmap(blob)
+    const scale = Math.min(1, maxW / bmp.width)
+    const c = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale))
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+    return await c.convertToBlob({ type: 'image/jpeg', quality: 0.82 })
+  } catch { return blob }
+}
+
+async function pdfCover(pdf) {
+  const page = await pdf.getPage(1)
+  const vp1 = page.getViewport({ scale: 1 })
+  const viewport = page.getViewport({ scale: 420 / vp1.width })
+  const canvas = document.createElement('canvas')
+  canvas.width = viewport.width
+  canvas.height = viewport.height
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+  return new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82))
+}
+
+export async function importFiles(fileList) {
+  const files = [...fileList]
+  if (!files.length) return 0
+  let added = 0, lastId
+  for (const [i, original] of files.entries()) {
+    const ext = original.name.split('.').pop().toLowerCase()
+    let format = EXT_FORMAT[ext]
+    if (!format) { toast(`„${original.name}“: Format wird nicht unterstützt`); continue }
+    toast(`Importiere ${i + 1}/${files.length}: ${original.name}`, 60000)
+    try {
+      let file = original
+      if (format === 'TXT') file = await txtToFB2(original)
+      const buf = await file.arrayBuffer()
+      const id = await hashBuffer(buf)
+      const existing = await db.get('books', id)
+      if (existing && !existing.deleted) { toast(`„${existing.title}“ ist schon in der Bibliothek`); lastId = id; continue }
+      const blob = new File([buf], file.name, { type: MIME[format] || file.type || 'application/octet-stream' })
+      const { makeBook } = await loadFoliate()
+      const book = await makeBook(blob)
+      const m = book.metadata ?? {}
+      let cover = null
+      try {
+        cover = format === 'PDF' && book.pdf ? await pdfCover(book.pdf) : await book.getCover?.()
+        if (cover) cover = await shrinkImage(cover)
+      } catch (e) { console.warn('Cover', e) }
+      const now = Date.now()
+      const record = {
+        ...(existing ?? {}),
+        id, format,
+        title: langMap(m.title) || original.name.replace(/\.[^.]+$/, ''),
+        author: contributor(m.author) || '',
+        language: Array.isArray(m.language) ? m.language[0] : (m.language || ''),
+        publisher: contributor(m.publisher) || '',
+        description: langMap(m.description)?.replace(/<[^>]+>/g, '').slice(0, 2000) || '',
+        fileName: original.name,
+        size: buf.byteLength,
+        pages: book.pdf?.numPages ?? null,
+        cover,
+        addedAt: existing?.addedAt ?? now,
+        lastOpenedAt: existing?.lastOpenedAt ?? 0,
+        fraction: existing?.fraction ?? 0,
+        cfi: existing?.cfi ?? null,
+        readingSeconds: existing?.readingSeconds ?? 0,
+        tags: existing?.tags ?? [],
+        finished: existing?.finished ?? false,
+        deleted: false,
+        hasFile: true,
+      }
+      touch(record)
+      await db.put('files', blob, id)
+      await db.put('books', record)
+      book.destroy?.()
+      added++
+      lastId = id
+    } catch (e) {
+      console.error(e)
+      toast(`„${original.name}“ konnte nicht geöffnet werden: ${e.message}`, 6000)
+    }
+  }
+  if (added) toast(added === 1 ? 'Buch hinzugefügt' : `${added} Bücher hinzugefügt`)
+  await renderLibrary()
+  return { added, lastId }
+}
+
+export async function importSample() {
+  return importFiles([sampleBook()])
+}
+
+/* ---------- Rendering ---------- */
+const state = { shelf: 'all', query: '', sort: 'recent' }
+let coverUrls = []
+
+const statusOf = b => b.finished || b.fraction >= 0.995 ? 'done' : b.fraction > 0 ? 'reading' : 'new'
+const SHELVES = [
+  ['all', 'Alle', () => true],
+  ['reading', 'Lese ich', b => statusOf(b) === 'reading'],
+  ['new', 'Ungelesen', b => statusOf(b) === 'new'],
+  ['done', 'Gelesen', b => statusOf(b) === 'done'],
+  ['ebook', 'E-Books', b => b.format !== 'PDF'],
+  ['pdf', 'PDFs', b => b.format === 'PDF'],
+  ['cloud', 'Nur in der Cloud', b => !b.hasFile],
+]
+
+export async function getBooks() {
+  return (await db.all('books')).filter(b => !b.deleted)
+}
+
+function coverHTML(b) {
+  if (b.cover instanceof Blob) {
+    const url = URL.createObjectURL(b.cover)
+    coverUrls.push(url)
+    return `<img src="${url}" alt="" loading="lazy">`
+  }
+  const [c1, c2] = coverColors(b.title)
+  return `<div class="ph" style="--c1:${c1};--c2:${c2}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
+}
+
+export async function renderLibrary() {
+  const books = await getBooks()
+  coverUrls.forEach(URL.revokeObjectURL)
+  coverUrls = []
+
+  // Regale
+  $('#shelves').innerHTML = SHELVES.map(([id, label, f]) => {
+    const n = books.filter(f).length
+    if (id === 'cloud' && !n) return ''
+    return `<button data-shelf="${id}" aria-pressed="${state.shelf === id}">${label}<span class="count">${n}</span></button>`
+  }).join('')
+  const tags = [...new Set(books.flatMap(b => b.tags ?? []))].sort((a, b) => a.localeCompare(b, 'de'))
+  $('#shelves').insertAdjacentHTML('beforeend', tags.map(t =>
+    `<button data-shelf="tag:${esc(t)}" aria-pressed="${state.shelf === 'tag:' + t}">#${esc(t)}<span class="count">${books.filter(b => b.tags?.includes(t)).length}</span></button>`).join(''))
+
+  // Weiterlesen
+  const cont = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0]
+  const contEl = $('#continue')
+  contEl.hidden = !cont || !!state.query
+  if (cont) {
+    contEl.dataset.id = cont.id
+    contEl.innerHTML = `${cont.cover ? coverHTML(cont) : `<div class="ph" style="width:72px;aspect-ratio:2/3"></div>`}
+      <div><small>Weiterlesen</small><h2>${esc(cont.title)}</h2>
+      <div class="bar"><i style="width:${(cont.fraction * 100).toFixed(1)}%"></i></div>
+      <small style="margin-top:6px">${fmtPct(cont.fraction)} gelesen${cont.author ? ' · ' + esc(cont.author) : ''}</small></div>
+      <button class="btn">Öffnen</button>`
+  }
+
+  // Filtern & sortieren
+  const shelfFilter = state.shelf.startsWith('tag:')
+    ? (b => b.tags?.includes(state.shelf.slice(4)))
+    : (SHELVES.find(s => s[0] === state.shelf)?.[2] ?? (() => true))
+  const q = state.query.trim().toLowerCase()
+  const sorters = {
+    recent: (a, b) => (b.lastOpenedAt || b.addedAt) - (a.lastOpenedAt || a.addedAt),
+    added: (a, b) => b.addedAt - a.addedAt,
+    title: (a, b) => a.title.localeCompare(b.title, 'de'),
+    author: (a, b) => (a.author || '~').localeCompare(b.author || '~', 'de'),
+    progress: (a, b) => b.fraction - a.fraction,
+  }
+  const list = books.filter(shelfFilter)
+    .filter(b => !q || `${b.title} ${b.author} ${(b.tags ?? []).join(' ')}`.toLowerCase().includes(q))
+    .sort(sorters[state.sort])
+
+  $('#empty').hidden = books.length > 0
+  $('#grid').innerHTML = list.map(b => `
+    <div class="book" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
+      <div class="cover">${coverHTML(b)}
+        <span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>
+        ${statusOf(b) === 'done' ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ''}
+        <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      </div>
+      <div class="pbar"><i style="width:${(b.fraction * 100).toFixed(1)}%"></i></div>
+      <div class="t">${esc(b.title)}</div>
+      <div class="a">${esc(b.author || 'Unbekannt')}</div>
+    </div>`).join('') || (books.length ? `<p style="grid-column:1/-1;color:var(--muted)">Keine Treffer.</p>` : '')
+}
+
+export function initLibrary({ open }) {
+  $('#lib-search').addEventListener('input', e => { state.query = e.target.value; renderLibrary() })
+  $('#lib-sort').addEventListener('change', e => { state.sort = e.target.value; renderLibrary() })
+  $('#shelves').addEventListener('click', e => {
+    const b = e.target.closest('[data-shelf]')
+    if (b) { state.shelf = b.dataset.shelf; renderLibrary() }
+  })
+  $('#continue').addEventListener('click', e => open(e.currentTarget.dataset.id))
+  const grid = $('#grid')
+  grid.addEventListener('click', e => {
+    const el = e.target.closest('.book')
+    if (!el) return
+    if (e.target.closest('[data-more]')) {
+      const r = e.target.closest('[data-more]').getBoundingClientRect()
+      return bookMenu(el.dataset.id, r.left, r.bottom + 4, open)
+    }
+    open(el.dataset.id)
+  })
+  grid.addEventListener('keydown', e => {
+    const el = e.target.closest('.book')
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el.dataset.id) }
+  })
+  grid.addEventListener('contextmenu', e => {
+    const el = e.target.closest('.book')
+    if (el) { e.preventDefault(); bookMenu(el.dataset.id, e.clientX, e.clientY, open) }
+  })
+}
+
+async function bookMenu(id, x, y, open) {
+  const b = await db.get('books', id)
+  if (!b) return
+  menu(x, y, [
+    { label: b.hasFile ? 'Lesen' : 'Aus der Cloud laden & lesen', action: () => open(id) },
+    { label: 'Details & bearbeiten', action: () => editBook(id) },
+    { label: statusOf(b) === 'done' ? 'Als ungelesen markieren' : 'Als gelesen markieren', action: async () => {
+      const done = statusOf(b) === 'done'
+      b.finished = !done
+      if (done && b.fraction >= 0.995) b.fraction = 0
+      touch(b); await db.put('books', b); renderLibrary()
+    } },
+    ...(b.hasFile ? [{ label: 'Datei herunterladen', action: async () => download(await db.get('files', id), b.fileName || `${b.title}.${b.format.toLowerCase()}`) }] : []),
+    { label: 'Löschen', danger: true, action: () => removeBook(id) },
+  ])
+}
+
+export async function editBook(id) {
+  const b = await db.get('books', id)
+  const notes = (await db.byIndex('annotations', 'bookId', id)).filter(a => !a.deleted)
+  const { action, data } = await dialog(`
+    <h2>Buchdetails</h2>
+    <label>Titel <input type="text" name="title" value="${esc(b.title)}" required></label>
+    <label>Autor <input type="text" name="author" value="${esc(b.author)}"></label>
+    <label>Schlagwörter (mit Komma getrennt) <input type="text" name="tags" value="${esc((b.tags ?? []).join(', '))}" placeholder="z. B. Fachbuch, Urlaub"></label>
+    <p>${esc(b.format)} · ${fmtSize(b.size)}${b.pages ? ` · ${b.pages} Seiten` : ''} · hinzugefügt am ${fmtDate(b.addedAt)}<br>
+    ${fmtPct(b.fraction)} gelesen · ${notes.length} Markierungen/Notizen · Lesezeit ${Math.round((b.readingSeconds || 0) / 60)} Min.</p>
+    ${b.description ? `<p style="max-height:140px;overflow:auto">${esc(b.description)}</p>` : ''}
+    <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button><button class="btn primary" value="save">Speichern</button></div>`)
+  if (action !== 'save') return
+  b.title = data.title.trim() || b.title
+  b.author = data.author.trim()
+  b.tags = data.tags.split(',').map(t => t.trim()).filter(Boolean)
+  touch(b)
+  await db.put('books', b)
+  renderLibrary()
+}
+
+async function removeBook(id) {
+  const b = await db.get('books', id)
+  if (!await confirmDialog('Buch löschen?', `„${b.title}“ wird von diesem Gerät entfernt. Markierungen bleiben für die Synchronisierung als gelöscht vermerkt.`, 'Löschen', true)) return
+  await db.del('files', id)
+  // Tombstone für Sync behalten, Datei und Cover entfernen
+  Object.assign(b, { deleted: true, cover: null, hasFile: false })
+  touch(b)
+  await db.put('books', b)
+  for (const a of await db.byIndex('annotations', 'bookId', id)) { a.deleted = true; touch(a); await db.put('annotations', a) }
+  toast('Buch gelöscht')
+  renderLibrary()
+}
