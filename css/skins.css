@@ -100,7 +100,7 @@
   --bg: #070b1a;
   --panel: rgb(20 28 56 / .92);
   --ink: #eaf0ff;
-  --muted: #93a0c7;
+  --muted: #b8c2e4;
   --line: rgb(140 160 255 / .18);
   --brand: #5ef2c2;
   --support: #7a7cff;
@@ -140,7 +140,7 @@
   --bg: light-dark(#fff1e8, #2a1630);
   --panel: light-dark(#ffffff, #3a2142);
   --ink: light-dark(#3a1f4a, #ffe9f2);
-  --muted: light-dark(#8a6a96, #d6b4d8);
+  --muted: light-dark(#6a4a78, #d6b4d8);
   --line: light-dark(#f6d3c4, #57345f);
   --brand: #ff4f8b;
   --support: #2bb8a3;
@@ -375,3 +375,14 @@
 [data-skin=einbit] .rsvp.playing .rsvp-top, [data-skin=einbit] .rsvp.playing .rsvp-bar { transition: none }
 [data-skin=einbit] .vocab { background: var(--panel); border: 2px solid var(--ink); border-radius: 0 }
 [data-skin=einbit] .vc-def { background: none; border: 2px solid var(--ink); border-radius: 0 }
+/* 1-Bit ruhiger: Raster nur noch als schmaler Rand oben, Text auf reinem Weiß; Nebenzeilen gerade und kräftiger */
+[data-skin=einbit] body { background: var(--bg) }
+[data-skin=einbit] .lib-head { border-bottom: 2px solid var(--ink); box-shadow: 0 6px 0 0 var(--bg), 0 8px 0 0 transparent }
+[data-skin=einbit] .book .a, [data-skin=einbit] .r-title span, [data-skin=einbit] .review .note { font-style: normal; font-weight: 500; font-size: 13px }
+[data-skin=einbit] input::placeholder { font-style: normal }
+[data-skin=einbit] .r-menu { border: 2px solid var(--ink); border-radius: 0; box-shadow: 6px 6px 0 var(--ink); animation: none }
+[data-skin=einbit] .theme-card .swatch, [data-skin=einbit] .aa-size, [data-skin=einbit] .set-tabs, [data-skin=einbit] .set-tabs button { border-radius: 0 }
+[data-skin=einbit] .set-tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); box-shadow: none }
+[data-skin=einbit] .tts-bar { border: 2px solid var(--ink); border-radius: 0; backdrop-filter: none; background: var(--bg) }
+[data-skin=einbit] .coach .z { background: var(--p50); color: var(--bg) }
+[data-skin=einbit] #reader:not([hidden]) { animation: none }

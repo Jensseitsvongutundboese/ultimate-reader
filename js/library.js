@@ -159,7 +159,9 @@ function coverHTML(b) {
     return `<img src="${url}" alt="" loading="lazy">`
   }
   const [c1, c2] = coverColors(b.title)
-  return `<div class="ph" style="--c1:${c1};--c2:${c2}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
+  // vier ruhige Varianten, damit nicht alle generierten Cover gleich aussehen
+  const v = [...(b.title || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 4
+  return `<div class="ph ph-v${v}" style="--c1:${c1};--c2:${c2}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
 }
 
 export async function renderLibrary() {
@@ -185,7 +187,7 @@ export async function renderLibrary() {
   if (cont) {
     contEl.dataset.id = cont.id
     const [c1, c2] = coverColors(cont.title)
-    contEl.innerHTML = `${cont.cover ? coverHTML(cont) : `<div class="ph" style="width:72px;aspect-ratio:2/3;padding:0;--c1:${c1};--c2:${c2}"></div>`}
+    contEl.innerHTML = `${cont.cover ? coverHTML(cont) : `<div class="ph ph-mini" style="--c1:${c1};--c2:${c2}"><b>${esc(cont.title)}</b></div>`}
       <div><small>Weiterlesen</small><h2>${esc(cont.title)}</h2>
       <div class="bar"><i style="width:${(cont.fraction * 100).toFixed(1)}%"></i></div>
       <small style="margin-top:6px">${fmtPct(cont.fraction)} gelesen${cont.author ? ' · ' + esc(cont.author) : ''}</small></div>
@@ -212,7 +214,7 @@ export async function renderLibrary() {
   $('#grid').classList.toggle('list', state.view === 'list')
   $('#lib-view').innerHTML = state.view === 'list'
     ? '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="7" rx="1"/><rect x="4" y="14" width="6" height="7" rx="1"/><rect x="14" y="14" width="6" height="7" rx="1"/></svg>'
-    : '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>'
   $('#lib-view').title = state.view === 'list' ? 'Rasteransicht' : 'Listenansicht'
   await renderReview(books)
   await renderVocabCard()
@@ -220,7 +222,7 @@ export async function renderLibrary() {
   $('#grid').innerHTML = list.map(b => `
     <div class="book" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
       <div class="cover">${coverHTML(b)}
-        <span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>
+        ${b.format !== 'EPUB' || !b.hasFile ? `<span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>` : ''}
         ${statusOf(b) === 'done' ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ''}
       </div>
       <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>

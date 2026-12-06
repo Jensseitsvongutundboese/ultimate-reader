@@ -1,6 +1,6 @@
 // Entdecken: kostenlose Bücher aus Project Gutenberg (über Gutendex) und beliebigen OPDS-Katalogen.
 import { db, getSetting, setSetting } from './db.js'
-import { $, esc, toast, dialog, confirmDialog, coverColors } from './ui.js'
+import { $, esc, toast, dialog, confirmDialog, coverColors, friendlyError } from './ui.js'
 import { importFiles, isBit, renderLibrary } from './library.js'
 import { ensureDitherFilter } from './dither.js'
 
@@ -136,7 +136,7 @@ async function searchGutenberg(nextUrl) {
     g.loaded = true
   } catch (e) {
     console.warn(e)
-    g.error = e.message
+    g.error = friendlyError(e)
   }
   g.loading = false
   if (st.open && st.tab === 'gutenberg') renderGutenberg()
@@ -152,7 +152,7 @@ function renderGutenberg() {
       ${sel('lang', LANGS, g.lang)} ${sel('topic', TOPICS, g.topic)}
       <button class="btn primary">Suchen</button>
     </form>
-    <p class="dc-status">${g.error ? `Der Katalog ist gerade nicht erreichbar (${esc(g.error)}). <button class="linkish" data-act="retry">Nochmal versuchen</button>`
+    <p class="dc-status">${g.error ? `Der Katalog ist gerade nicht erreichbar. ${esc(g.error)} <button class="btn outline" data-act="retry">Nochmal versuchen</button>`
       : g.loading && !g.results.length ? 'Lade …'
       : g.loaded ? (g.count ? `${g.count === 1 ? 'Ein Buch' : g.count.toLocaleString('de') + ' Bücher'}${g.q ? ` für „${esc(g.q)}“` : ', die beliebtesten zuerst'}` : 'Nichts gefunden. Versuch es mit einem anderen Wort oder einer anderen Sprache.') : ''}</p>
     <div class="dc-grid">${g.results.map((b, i) => card({
@@ -245,8 +245,8 @@ async function loadFeed(url) {
   } catch (e) {
     console.warn(e)
     entry.error = e.status === 401 ? 'Dieser Katalog verlangt eine Anmeldung. Trag Benutzername und Passwort unter „Katalog bearbeiten“ ein.'
-      : e.message === 'Failed to fetch' ? 'Der Katalog lässt sich vom Browser aus nicht laden. Meist erlaubt der Server keinen Zugriff von fremden Webseiten (CORS). Unter „Katalog bearbeiten“ kannst du einen CORS-Proxy eintragen.'
-      : e.message
+      : /failed to fetch/i.test(e.message) && navigator.onLine ? 'Der Katalog lässt sich vom Browser aus nicht laden. Meist erlaubt der Server keinen Zugriff von fremden Webseiten. Unter „Katalog bearbeiten“ kannst du einen CORS-Proxy eintragen.'
+      : friendlyError(e)
   }
   entry.loading = false
   if (st.open && st.feeds.at(-1) === entry) renderFeed()
@@ -364,7 +364,7 @@ async function runOPDSSearch(q) {
     }
     loadFeed(url)
   } catch (e) {
-    toast(`Suche fehlgeschlagen: ${e.message}`)
+    toast(`Suche fehlgeschlagen: ${friendlyError(e)}`)
   }
 }
 

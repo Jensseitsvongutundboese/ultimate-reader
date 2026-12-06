@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline-fähig (Stale-While-Revalidate für eigene Dateien).
-const CACHE = 'lesezeichen-v8'
+const CACHE = 'lesezeichen-v9'
 const SHELL = ['./', 'index.html', 'css/app.css', 'css/skins.css', 'js/app.js', 'js/db.js', 'js/ui.js', 'js/library.js', 'js/discover.js', 'js/ai.js', 'js/ocr.js', 'js/rsvp.js', 'js/vocab.js',
   'js/reader.js', 'js/tts.js', 'js/sync.js', 'js/convert.js', 'js/dither.js', 'manifest.webmanifest', 'icons/icon.svg',
   'vendor/foliate/view.js', 'vendor/foliate/paginator.js', 'vendor/foliate/epub.js', 'vendor/foliate/epubcfi.js',

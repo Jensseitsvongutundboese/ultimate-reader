@@ -11,7 +11,7 @@ Läuft im Browser auf Handy, Tablet und Computer und lässt sich dort als App in
 
 - **Bibliothek** mit Covern, Regalen (Lese ich, Ungelesen, Gelesen, E-Books, PDFs, eigene Schlagwörter), Suche, Sortierung, „Weiterlesen“-Karte, Drag & Drop
 - **Reader** für alle Formate (über [foliate-js](https://github.com/johnfactotum/foliate-js)): Seiten- oder Scrollmodus, zwei Spalten, Tippzonen, Wischen, Tastatur, Mausrad, Vollbild
-- **Darstellung**: 5 Themen + Auto (Hell, Sepia, Grau, Dunkel, OLED-Schwarz), Schriftarten (u. a. Literata, Atkinson Hyperlegible), Größe, Zeilenabstand, Ränder, Textbreite, Blocksatz, Silbentrennung, Helligkeit
+- **Darstellung**: Themen im Aa-Menü mit Namen (Original, Papier, Ruhig, Abend, Nacht, dazu Automatisch und je nach Design Mitternacht/1-Bit), Schriftarten (u. a. Literata, Atkinson Hyperlegible), Größe, Zeilenabstand, Ränder, Textbreite, Blocksatz, Silbentrennung, Helligkeit
 - **PDF**: Einzel-/Doppelseite, Zoom (Seite, Breite, 100–200 %), Invertieren im Dunkelmodus, Volltextsuche, Markierungen
 - **Markierungen** in 4 Farben + Unterstreichen, **Notizen**, **Lesezeichen**, Export als Markdown
 - **Volltextsuche** mit Kontext und Kapitel
@@ -57,12 +57,13 @@ Der Server muss Browser-Zugriffe (CORS) für den Ursprung der App erlauben, inkl
 | / | Suche |
 | B | Lesezeichen |
 | R | Vorlesen |
-| A | Darstellung |
+| A | Schrift & Thema (Aa) |
 | F | Vollbild |
 | P | Auto-Blättern |
 | K | KI-Lesehilfe |
 | W | Fokus-Lesen (darin: Leertaste Start/Pause, ←/→ Satz, ↑/↓ Tempo) |
-| Esc | Zurück |
+| ? | Bedienung & Tastenkürzel |
+| Esc | Menü schließen / Zurück |
 
 ## Aufbau
 

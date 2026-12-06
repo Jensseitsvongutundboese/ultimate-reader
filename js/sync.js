@@ -1,7 +1,7 @@
 // Synchronisierung: Zusammenführen (Last-Writer-Wins pro Datensatz),
 // Sicherungsdatei Export/Import und WebDAV (Nextcloud, ownCloud, eigener Server …).
 import { db, getSetting, setSetting } from './db.js'
-import { esc, dialog, toast, download, fmtDate, uid } from './ui.js'
+import { esc, dialog, toast, download, fmtDate, uid, friendlyError } from './ui.js'
 
 const PROGRESS_KEYS = ['fraction', 'cfi', 'lastOpenedAt', 'finished']
 const LOCAL_ONLY = ['cover', 'hasFile']
@@ -152,8 +152,7 @@ export async function syncNow({ quiet = false } = {}) {
     return { changed }
   } catch (e) {
     console.error(e)
-    const hint = e instanceof TypeError ? ' (Netzwerk/CORS: erlaubt dein Server Zugriffe aus dem Browser?)' : ''
-    if (!quiet) toast(`Sync fehlgeschlagen: ${e.message}${hint}`, 7000)
+    if (!quiet) toast(`Sync fehlgeschlagen: ${friendlyError(e)}`, 7000)
     return null
   } finally { syncing = false }
 }
@@ -175,26 +174,29 @@ export async function openSyncDialog(onChange) {
   const cfg = (await syncConfig()) ?? {}
   const last = await getSetting('lastSync', 0)
   const { action, data } = await dialog(`
-    <h2>Synchronisierung</h2>
-    <p>Fortschritt, Markierungen, Notizen und Lesezeichen zwischen deinen Geräten abgleichen. Die neuere Änderung gewinnt; nichts wird doppelt angelegt.</p>
-    <h3 style="margin:8px 0 0;font-size:15px">WebDAV-Speicher</h3>
-    <label>Server-Adresse <input type="url" name="url" value="${esc(cfg.url ?? '')}" placeholder="https://cloud.example.de/remote.php/dav/files/NAME"></label>
-    <label>Benutzer <input type="text" name="user" value="${esc(cfg.user ?? '')}" autocomplete="username"></label>
-    <label>Passwort oder App-Passwort <input type="password" name="pass" value="${esc(cfg.pass ?? '')}" autocomplete="current-password"></label>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="files" ${cfg.files ? 'checked' : ''} style="width:20px;height:20px"> Buchdateien hochladen (damit andere Geräte sie herunterladen können)</label>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="auto" ${cfg.auto !== false ? 'checked' : ''} style="width:20px;height:20px"> Automatisch beim Öffnen und Schließen eines Buchs</label>
-    <p style="font-size:13px">${last ? `Zuletzt synchronisiert: ${fmtDate(last)}, ${new Date(last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Noch nie synchronisiert.'} Der Server muss Browser-Zugriffe (CORS) erlauben.</p>
-    <div class="acts">
-      ${cfg.url ? '<button class="btn ghost danger" value="disconnect" formnovalidate>Trennen</button>' : ''}
-      <button class="btn primary" value="save">Speichern & synchronisieren</button>
-    </div>
-    <h3 style="margin:8px 0 0;font-size:15px">Ohne Server</h3>
-    <p>Sicherung als Datei speichern und auf einem anderen Gerät importieren.</p>
-    <div class="acts" style="justify-content:flex-start">
-      <button class="btn outline" value="export" formnovalidate>Sicherung exportieren</button>
+    <h2>Sicherung &amp; Synchronisierung</h2>
+    <p>Fortschritt, Markierungen, Notizen, Lesezeichen und Vokabeln auf ein anderes Gerät bringen. Die neuere Änderung gewinnt, nichts wird doppelt angelegt.</p>
+    <h3>Einfach: mit einer Datei</h3>
+    <p class="set-lead">Speichere eine Sicherung, schick sie dir selbst (z. B. per Mail oder Cloud-Ordner) und importiere sie auf dem anderen Gerät.</p>
+    <div class="set-actions">
+      <button class="btn primary" value="export" formnovalidate>Sicherung speichern</button>
       <button class="btn outline" value="import" formnovalidate>Sicherung importieren</button>
-      <button class="btn ghost" value="cancel" formnovalidate>Schließen</button>
-    </div>`)
+    </div>
+    <details class="adv" ${cfg.url ? 'open' : ''}>
+      <summary>Automatisch: mit Nextcloud oder WebDAV</summary>
+      <p class="set-lead">Für alle, die einen eigenen Cloud-Speicher haben. In Nextcloud findest du die Adresse unter „Dateien → Einstellungen → WebDAV“. Nimm am besten ein App-Passwort.</p>
+      <label>Server-Adresse <input type="url" name="url" value="${esc(cfg.url ?? '')}" placeholder="https://cloud.example.de/remote.php/dav/files/NAME"></label>
+      <label>Benutzer <input type="text" name="user" value="${esc(cfg.user ?? '')}" autocomplete="username"></label>
+      <label>Passwort oder App-Passwort <input type="password" name="pass" value="${esc(cfg.pass ?? '')}" autocomplete="current-password"></label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="files" ${cfg.files ? 'checked' : ''} style="width:20px;height:20px"> Buchdateien hochladen (damit andere Geräte sie herunterladen können)</label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="auto" ${cfg.auto !== false ? 'checked' : ''} style="width:20px;height:20px"> Automatisch beim Öffnen und Schließen eines Buchs</label>
+      <p style="font-size:13px">${last ? `Zuletzt synchronisiert: ${fmtDate(last)}, ${new Date(last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Noch nie synchronisiert.'}</p>
+      <div class="set-actions">
+        <button class="btn primary" value="save">Speichern &amp; synchronisieren</button>
+        ${cfg.url ? '<button class="btn ghost danger" value="disconnect" formnovalidate>Trennen</button>' : ''}
+      </div>
+    </details>
+    <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Schließen</button></div>`)
   if (action === 'save') {
     await setSetting('sync', { url: data.url.trim(), user: data.user.trim(), pass: data.pass, files: !!data.files, auto: !!data.auto })
     if (data.url.trim()) { await syncNow(); onChange?.() }

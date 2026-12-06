@@ -64,6 +64,14 @@ export class ReadAloud {
     sleep.onchange = () => this.setSleep(sleep.value)
   }
   #setState(s) { this.state = s; this.#onState?.(s) }
+  #fastEnds = 0
+  #fail(msg) {
+    this.#token++
+    this.#fastEnds = 0
+    try { speechSynthesis.cancel() } catch {}
+    this.#setState('paused')
+    toast(msg, 6000)
+  }
 
   async #ensure() {
     await this.#view.initTTS('word')
@@ -159,8 +167,18 @@ export class ReadAloud {
       while (mi < marks.length - 1 && marks[mi + 1].offset <= e.charIndex) mi++
       if (marks[mi] && marks[mi].offset <= e.charIndex + 1) this.#view.tts.setMark(marks[mi].name)
     }
-    u.onend = () => this.#continue(token)
-    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') { console.warn(e); this.#continue(token) } }
+    const t0 = performance.now()
+    u.onend = () => {
+      // Endet ein längerer Absatz sofort, spricht in Wahrheit keine Stimme: anhalten statt durchs Buch zu rasen
+      if (text.length > 30 && performance.now() - t0 < 120) { if (++this.#fastEnds >= 2) return this.#fail('Es ist keine Stimme verfügbar. Prüf die Sprachausgabe deines Geräts oder wähle eine andere Stimme.') }
+      else this.#fastEnds = 0
+      this.#continue(token)
+    }
+    u.onerror = e => {
+      if (e.error === 'interrupted' || e.error === 'canceled' || token !== this.#token) return
+      console.warn(e)
+      this.#fail(e.error === 'language-unavailable' || e.error === 'voice-unavailable' ? 'Für diese Sprache ist keine Stimme installiert. Wähle unten eine andere Stimme.' : 'Die Sprachausgabe hat einen Fehler gemeldet. Vorlesen ist angehalten.')
+    }
     this.#utter = u // Referenz halten (Chrome-Garbage-Collection-Bug)
     if (marks[0]) this.#view.tts.setMark(marks[0].name)
     speechSynthesis.speak(u)

@@ -27,7 +27,7 @@
     </div>
     <div class="lib-tools">
       <label class="search-box"><span class="sr">Bibliothek durchsuchen</span>
-        <input id="lib-search" type="search" placeholder="Titel oder Autor suchen" autocomplete="off">
+        <input id="lib-search" type="search" placeholder="Suchen" autocomplete="off">
       </label>
       <button id="lib-view" class="btn ghost icon" title="Ansicht wechseln"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <select id="lib-sort" aria-label="Sortierung">
@@ -72,9 +72,9 @@
     <h2>Deine Bibliothek ist noch leer</h2>
     <p>Zieh E-Books oder PDFs hierher oder wähle Dateien aus. Unterstützt: EPUB, PDF, MOBI, AZW3, FB2, CBZ und TXT. Alles bleibt offline auf deinem Gerät.</p>
     <div class="row">
-      <button class="btn primary" data-act="add">Dateien auswählen</button>
-      <button class="btn ghost" data-act="sample">Beispielbuch laden</button>
+      <button class="btn primary" data-act="add">Eigene Bücher hinzufügen</button>
       <button class="btn outline" data-act="discover">Kostenlose Bücher entdecken</button>
+      <button class="btn outline" data-act="sample">Beispielbuch ausprobieren</button>
     </div>
   </div>
 
@@ -96,13 +96,18 @@
     <button class="btn ghost icon" id="r-back" title="Zur Bibliothek (Esc)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button class="btn ghost icon" id="r-toc" title="Inhalt & Notizen (T)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <div class="r-title"><strong id="r-title"></strong><span id="r-chapter"></span></div>
-    <button class="btn ghost icon" id="r-ai" title="KI-Lesehilfe: Rückblick, Kapitel, Fragen (K)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
-    <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-    <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
-    <button class="btn ghost icon" id="r-rsvp" title="Fokus-Lesen: ein Wort nach dem anderen (W)"><svg viewBox="0 0 24 24"><path d="M3 12h4M17 12h4"/><path d="M12 4v3M12 17v3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
-    <button class="btn ghost icon" id="r-auto" title="Auto-Blättern (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></button>
-    <button class="btn ghost icon" id="r-tts" title="Vorlesen (R)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
-    <button class="btn ghost icon" id="r-settings" title="Darstellung (A)"><svg viewBox="0 0 24 24"><path d="M4 19l5-14h2l5 14M6.5 13h7M17 19l2.5-7 2.5 7m-4.2-2h3.4"/></svg></button>
+    <button class="btn ghost icon" id="r-search" title="Im Buch suchen (/)" aria-label="Suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="btn ghost icon" id="r-bookmark" title="Lesezeichen (B)" aria-label="Lesezeichen"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+    <button class="btn ghost icon r-aa" id="r-settings" title="Schrift und Thema (A)" aria-label="Schrift und Thema">Aa</button>
+    <button class="btn ghost icon" id="r-more" title="Mehr" aria-label="Mehr" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    <div id="r-menu" class="r-menu" role="menu" hidden>
+      <button role="menuitem" id="r-tts"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>Vorlesen</span><kbd>R</kbd></button>
+      <button role="menuitem" id="r-rsvp"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg><span>Fokus-Lesen<small>ein Wort nach dem anderen</small></span><kbd>W</kbd></button>
+      <button role="menuitem" id="r-auto"><svg viewBox="0 0 24 24"><path d="M14 4h5v5"/><path d="M19 4l-7 7"/><rect x="4" y="9" width="11" height="11" rx="2"/></svg><span>Auto-Blättern<small>blättert von selbst um</small></span><kbd>P</kbd></button>
+      <button role="menuitem" id="r-ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>KI-Lesehilfe<small>Rückblick, Kapitel, Fragen</small></span><kbd>K</kbd></button>
+      <hr>
+      <button role="menuitem" id="r-help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg><span>Bedienung &amp; Tastenkürzel</span><kbd>?</kbd></button>
+    </div>
   </header>
 
   <div id="viewer" class="viewer"></div>
@@ -128,12 +133,15 @@
     <button class="btn ghost icon" data-tts="prev" title="Vorheriger Absatz"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
     <button class="btn primary icon" data-tts="toggle" title="Pause/Weiter"><svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg></button>
     <button class="btn ghost icon" data-tts="next" title="Nächster Absatz"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+    <button class="btn ghost icon" data-tts="opts" title="Stimme, Tempo, Timer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <div class="tts-opts">
     <select id="tts-voice" aria-label="Stimme"></select>
     <label class="tts-rate">Tempo <input type="range" id="tts-rate" min="0.5" max="3" step="0.1" value="1"><output id="tts-rate-v">1,0×</output></label>
     <select id="tts-sleep" aria-label="Einschlaf-Timer" title="Einschlaf-Timer">
       <option value="0">Kein Timer</option><option value="15">15 Min.</option><option value="30">30 Min.</option>
       <option value="45">45 Min.</option><option value="60">60 Min.</option><option value="chapter">Ende des Kapitels</option>
     </select>
+    </div>
     <button class="btn ghost icon" data-tts="stop" title="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 

@@ -94,35 +94,62 @@ async function openAppSettings() {
   let storage = ''
   try { const e = await navigator.storage.estimate(); storage = `${fmtSize(e.usage)} belegt` } catch {}
   const persistent = await db.isPersistent()
+  const goalNow = await getSetting('goal', 20)
   const { action, data } = await dialog(`
-    <h2>Design</h2>
-    ${skinPicker()}
-    <h2 style="margin-top:8px">Statistik</h2>
-    <div class="stat-grid">
-      <div class="stat"><b>${books.length}</b><span>Bücher</span></div>
-      <div class="stat"><b>${finished}</b><span>gelesen</span></div>
-      <div class="stat"><b>${esc(fmtDuration(total))}</b><span>Lesezeit gesamt</span></div>
-      <div class="stat"><b>${esc(fmtDuration(week))}</b><span>letzte 7 Tage</span></div>
-      <div class="stat"><b>${streak}</b><span>Tage in Folge</span></div>
-      <div class="stat"><b>${annotations.length}</b><span>Notizen & Markierungen</span></div>
+    <div class="set-tabs" role="tablist">
+      <button type="button" role="tab" data-st="design" aria-selected="true">Design</button>
+      <button type="button" role="tab" data-st="read" aria-selected="false">Lesen</button>
+      <button type="button" role="tab" data-st="stats" aria-selected="false">Statistik</button>
+      <button type="button" role="tab" data-st="data" aria-selected="false">Daten &amp; Sync</button>
     </div>
-    <p style="font-size:13px;margin-top:4px">Lese-Kalender, letzte 18 Wochen</p>
-    ${heatmap(sessions)}
-    <p>${persistent ? `Alle Daten liegen offline auf diesem Gerät${storage ? ` (${storage})` : ''}.` : 'Achtung: Dieser Browser erlaubt hier keinen dauerhaften Speicher. Bücher gehen beim Schließen verloren. Öffne die App direkt oder installiere sie.'}</p>
-    <h2 style="margin-top:8px">Einstellungen</h2>
-    <p style="font-size:14px">Tipp: Über das Browser-Menü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wird Lesezeichen zur App auf Handy, Tablet und Computer.</p>
-    <label>Tagesziel in Minuten <input type="text" inputmode="numeric" name="goal" value="${await getSetting('goal', 20)}"></label>
-    <div class="acts">
-      <button class="btn outline" value="persist">Speicher dauerhaft sichern</button>
-      <button class="btn primary" value="ok">Schließen</button>
-    </div>`, { onOpen: dlg => dlg.querySelector('.skins').addEventListener('click', e => {
-      const b = e.target.closest('[data-skin]')
-      if (!b) return
-      applySkin(b.dataset.skin)
-      for (const x of dlg.querySelectorAll('.skin-card')) x.setAttribute('aria-pressed', x === b)
-    }) })
+    <section data-sp="design">
+      <p class="set-lead">Das Design färbt Bibliothek und Leisten. Im Reader passt sich das Lese-Thema „Automatisch“ daran an.</p>
+      ${skinPicker()}
+    </section>
+    <section data-sp="read" hidden>
+      <h3>Tagesziel</h3>
+      <p class="set-lead">Der Ring oben in der Bibliothek zeigt, wie viele Minuten du heute schon gelesen hast.</p>
+      <label>Minuten pro Tag <input type="text" inputmode="numeric" name="goal" value="${goalNow}"></label>
+      <h3>Im Buch</h3>
+      <p class="set-lead">Schrift, Größe und Lese-Thema stellst du im geöffneten Buch über „Aa“ ein. Tippe dort auf „⋯“ für Vorlesen, Fokus-Lesen, Auto-Blättern und die KI-Lesehilfe.</p>
+    </section>
+    <section data-sp="stats" hidden>
+      <div class="stat-grid">
+        <div class="stat"><b>${books.length}</b><span>Bücher</span></div>
+        <div class="stat"><b>${finished}</b><span>gelesen</span></div>
+        <div class="stat"><b>${esc(fmtDuration(total))}</b><span>Lesezeit gesamt</span></div>
+        <div class="stat"><b>${esc(fmtDuration(week))}</b><span>letzte 7 Tage</span></div>
+        <div class="stat"><b>${streak}</b><span>Tage in Folge</span></div>
+        <div class="stat"><b>${annotations.length}</b><span>Notizen &amp; Markierungen</span></div>
+      </div>
+      <p style="font-size:13px;margin-top:4px">Lese-Kalender, letzte 18 Wochen</p>
+      ${heatmap(sessions)}
+    </section>
+    <section data-sp="data" hidden>
+      <p class="set-lead">${persistent ? `Alle Daten liegen offline auf diesem Gerät${storage ? ` (${storage})` : ''}.` : 'Achtung: Dieser Browser erlaubt hier keinen dauerhaften Speicher. Öffne die App direkt oder installiere sie.'}</p>
+      <div class="set-actions">
+        <button class="btn outline" value="sync">Sicherung &amp; Synchronisierung …</button>
+        <button class="btn outline" value="persist">Speicher dauerhaft sichern</button>
+      </div>
+      <p class="set-lead">Tipp: Über „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ im Browser-Menü wird Lesezeichen zur App auf Handy, Tablet und Computer.</p>
+    </section>
+    <div class="acts"><button class="btn primary" value="ok">Fertig</button></div>`, { onOpen: dlg => {
+      dlg.querySelector('.skins').addEventListener('click', e => {
+        const b = e.target.closest('[data-skin]')
+        if (!b) return
+        applySkin(b.dataset.skin)
+        for (const x of dlg.querySelectorAll('.skin-card')) x.setAttribute('aria-pressed', x === b)
+      })
+      dlg.querySelector('.set-tabs').addEventListener('click', e => {
+        const t = e.target.closest('[data-st]')
+        if (!t) return
+        for (const b of dlg.querySelectorAll('[data-st]')) b.setAttribute('aria-selected', b === t)
+        for (const sec of dlg.querySelectorAll('[data-sp]')) sec.hidden = sec.dataset.sp !== t.dataset.st
+      })
+    } })
   const g = parseInt(data?.goal, 10)
   if (g > 0 && g < 1440) { await setSetting('goal', g); renderGoal() }
+  if (action === 'sync') return openSyncDialog(renderLibrary)
   if (action === 'persist') {
     const ok = await navigator.storage?.persist?.()
     toast(ok ? 'Speicher ist jetzt geschützt' : 'Der Browser hat die Anfrage abgelehnt')

@@ -141,3 +141,16 @@ export function cssColor(value = 'var(--bg)') {
   el.remove()
   return c
 }
+
+// Technische Fehler in verständliche Sätze übersetzen
+export function friendlyError(e) {
+  const m = String(e?.message ?? e ?? '')
+  if (!navigator.onLine) return 'Du bist offline.'
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return 'Der Server antwortet nicht oder erlaubt keinen Zugriff aus dem Browser.'
+  const code = Number(e?.status ?? m.match(/HTTP (\d{3})/)?.[1])
+  if (code === 401 || code === 403) return 'Die Anmeldung wurde abgelehnt. Prüf Benutzername und Passwort.'
+  if (code === 404) return 'Die Adresse wurde nicht gefunden.'
+  if (code === 429) return 'Zu viele Anfragen. Versuch es gleich noch einmal.'
+  if (code >= 500) return 'Der Server hat gerade ein Problem. Versuch es später noch einmal.'
+  return m || 'Unbekannter Fehler.'
+}

@@ -15,13 +15,24 @@ const DEFAULTS = {
   brightness: 100,
 }
 export const THEMES = {
-  light: { label: 'Hell', bg: '#ffffff', fg: '#1b1b1b', link: '#1f5c50', dark: false },
-  sepia: { label: 'Sepia', bg: '#f3ead7', fg: '#3d3020', link: '#8a4b14', dark: false },
-  gray: { label: 'Grau', bg: '#dcdcd8', fg: '#1e1e1e', link: '#1f5c50', dark: false },
-  dark: { label: 'Dunkel', bg: '#1d2120', fg: '#d6dbd8', link: '#7cc4b2', dark: true },
-  black: { label: 'Schwarz', bg: '#000000', fg: '#bfbfbf', link: '#7cc4b2', dark: true },
-  bit: { label: '1-Bit', bg: '#ffffff', fg: '#000000', link: '#000000', dark: false, bit: true },
-  bitdark: { label: '1-Bit dunkel', bg: '#000000', fg: '#ffffff', link: '#ffffff', dark: true, bit: true },
+  light: { label: 'Original', bg: '#ffffff', fg: '#1b1b1b', link: '#1f5c50', dark: false },
+  sepia: { label: 'Papier', bg: '#f4ecdb', fg: '#3b2f22', link: '#8a4b14', dark: false },
+  gray: { label: 'Ruhig', bg: '#e4e2dc', fg: '#262624', link: '#1f5c50', dark: false },
+  dark: { label: 'Abend', bg: '#1d2120', fg: '#d6dbd8', link: '#7cc4b2', dark: true },
+  black: { label: 'Nacht', bg: '#000000', fg: '#bfbfbf', link: '#7cc4b2', dark: true },
+  midnight: { label: 'Mitternacht', bg: '#0b1024', fg: '#d9ddf2', link: '#5ef2c2', dark: true, skin: 'mitternacht' },
+  bit: { label: '1-Bit', bg: '#ffffff', fg: '#000000', link: '#000000', dark: false, bit: true, skin: 'einbit' },
+  bitdark: { label: '1-Bit dunkel', bg: '#000000', fg: '#ffffff', link: '#ffffff', dark: true, bit: true, skin: 'einbit' },
+}
+// „Automatisch“ folgt dem App-Design und dem Hell/Dunkel des Systems
+const isDarkUI = () => matchMedia('(prefers-color-scheme: dark)').matches
+const skinOf = () => document.documentElement.dataset.skin || 'leinen'
+const autoTheme = () => {
+  const dark = isDarkUI(), skin = skinOf()
+  if (skin === 'einbit') return dark ? 'bitdark' : 'bit'
+  if (skin === 'mitternacht') return 'midnight'
+  if (skin === 'holzregal') return dark ? 'dark' : 'sepia'
+  return dark ? 'dark' : 'light'
 }
 const FONTS = {
   original: { label: 'Original', css: null },
@@ -38,15 +49,12 @@ globalThis.__reader = r // zum Debuggen in der Konsole
 let settings = { ...DEFAULTS }
 let overlayerMod, cfiMod
 
-const isDarkUI = () => matchMedia('(prefers-color-scheme: dark)').matches
-const themeOf = () => THEMES[settings.theme === 'auto'
-  ? (isBit() ? (isDarkUI() ? 'bitdark' : 'bit') : (isDarkUI() ? 'dark' : 'light'))
-  : settings.theme] ?? THEMES.light
+const themeOf = () => THEMES[settings.theme === 'auto' ? autoTheme() : settings.theme] ?? THEMES.light
 
 function bookCSS() {
   const t = themeOf()
   const f = FONTS[settings.font]
-  const forceColors = settings.theme !== 'light' && !(settings.theme === 'auto' && !isDarkUI())
+  const forceColors = (settings.theme === 'auto' ? autoTheme() : settings.theme) !== 'light'
   return `
     ${f?.gf ? `@import url("https://fonts.googleapis.com/css2?family=${f.gf}&display=swap");` : ''}
     @namespace epub "http://www.idpf.org/2007/ops";
@@ -183,6 +191,7 @@ export async function openBook(id, { onClose, goTo }) {
   await db.put('books', book)
 
   if (r.isPDF) offerOCR(id)
+  showCoach()
   r.timer = setInterval(tick, 5000)
   r.tts = new ReadAloud(view, {
     onState: s => { $('#tts-bar').hidden = s === 'stopped'; $('[data-tts=toggle]').innerHTML = s === 'playing' ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>' },
@@ -292,6 +301,7 @@ async function saveSession() {
 function onLoad({ detail: { doc, index } }) {
   if (themeOf().bit) ensureDitherFilter(doc)
   doc.addEventListener('keydown', onKey)
+  doc.addEventListener('pointerdown', () => coachOff?.(), { passive: true })
   doc.addEventListener('wheel', onWheel, { passive: true })
   doc.addEventListener('pointerup', () => setTimeout(() => checkSelection(doc, index), 10))
   doc.addEventListener('keyup', e => { if (e.shiftKey) checkSelection(doc, index) })
@@ -752,15 +762,19 @@ async function runSearch(q) {
 
 /* ---------- Darstellung ---------- */
 function openSettings() {
-  openPanel([{ id: 'look', label: 'Darstellung', render: renderSettings }], { side: 'right' })
+  openPanel([{ id: 'look', label: 'Schrift & Thema', render: renderSettings }], { side: 'right' })
 }
 function renderSettings(body) {
   const seg = (key, opts) => `<div class="seg" data-key="${key}">${opts.map(([v, l]) => `<button data-v="${esc(v)}" aria-pressed="${String(settings[key]) === String(v)}">${esc(l)}</button>`).join('')}</div>`
-  const range = (key, min, max, step, unit = '') => `<div style="display:flex;gap:10px;align-items:center"><input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${settings[key]}"><output style="width:4em;text-align:end">${settings[key]}${unit}</output></div>`
-  const themeBtns = [['auto', 'Auto', 'linear-gradient(135deg,#fff 50%,#1d2120 50%)', '#1b1b1b'], ...Object.entries(THEMES).map(([k, t]) => [k, t.label, t.bg, t.fg])]
+  const range = (key, min, max, step, unit = '') => `<div style="display:flex;gap:10px;align-items:center"><input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${settings[key]}"><output style="min-width:4.5em;white-space:nowrap;text-align:end">${settings[key]}${unit}</output></div>`
+  const at = THEMES[autoTheme()]
+  const themeBtns = [['auto', 'Automatisch', `linear-gradient(135deg,${at.bg} 50%,${at.dark ? '#ffffff' : '#1d2120'} 50%)`, at.fg],
+    ...Object.entries(THEMES).filter(([, t]) => !t.skin || t.skin === skinOf()).map(([k, t]) => [k, t.label, t.bg, t.fg])]
   body.innerHTML = `<div class="set-grid">
+    ${r.fixed ? '' : `<div class="aa-size" role="group" aria-label="Schriftgröße"><button data-size="-1" aria-label="Kleiner">A</button><span>${settings.fontSize} px</span><button data-size="1" aria-label="Größer">A</button></div>`}
     <h3>Thema</h3>
-    <div class="seg" data-key="theme">${themeBtns.map(([k, l, bg, fg]) => `<button class="swatch" data-v="${k}" title="${l}" aria-pressed="${settings.theme === k}" style="background:${bg};color:${fg}">Aa</button>`).join('')}</div>
+    <div class="seg themes" data-key="theme">${themeBtns.map(([k, l, bg, fg]) => `<button class="theme-card" data-v="${k}" title="${l}" aria-pressed="${settings.theme === k}"><i class="swatch${k === 'auto' ? ' auto' : ''}" style="background:${bg};color:${fg}">Aa</i><span>${l}</span></button>`).join('')}</div>
+    ${settings.theme === 'auto' ? `<p class="set-hint">Automatisch passt sich deinem App-Design und dem Hell-/Dunkelmodus an (gerade: ${at.label}).</p>` : ''}
     <div class="set-row"><span>Helligkeit</span>${range('brightness', 40, 100, 5, ' %')}</div>
     ${r.fixed ? `
       <h3>PDF</h3>
@@ -781,7 +795,7 @@ function renderSettings(body) {
       <div class="set-row"><span>Modus</span>${seg('flow', [['paginated', 'Seiten'], ['scrolled', 'Scrollen']])}</div>
       ${isBit() ? `<div class="set-row"><span>1-Bit-Raster</span>${seg('raster', [['auto', 'Nur Bilder'], ['on', 'Ganze Seite']])}</div>` : ''}
       <div class="set-row"><span>Blättern</span>${seg('animated', [['true', 'Mit Animation'], ['false', 'Sofort']])}</div>
-      <div class="set-row"><span>Spalten</span>${seg('columns', [['1', 'Eine'], ['2', 'Zwei (breite Fenster)']])}</div>
+      <div class="set-row"><span>Spalten</span>${seg('columns', [['1', 'Eine'], ['2', 'Zwei, wenn Platz ist']])}</div>
       <div class="set-row"><span>Seitenrand</span>${range('margin', 0, 20, 1, ' %')}</div>
       <div class="set-row"><span>Textbreite</span>${range('maxWidth', 400, 1400, 20, ' px')}</div>
     `}
@@ -789,6 +803,8 @@ function renderSettings(body) {
   </div>`
   const coerce = (key, v) => typeof DEFAULTS[key] === 'number' && key !== 'pdfZoom' ? Number(v) : typeof DEFAULTS[key] === 'boolean' ? v === 'true' : v
   body.onclick = e => {
+    const sz = e.target.closest('[data-size]')
+    if (sz) { settings.fontSize = Math.max(12, Math.min(36, settings.fontSize + Number(sz.dataset.size))); saveSettings(); applySettings(); renderSettings(body); return }
     if (e.target.closest('[data-reset]')) { settings = { ...DEFAULTS }; saveSettings(); applySettings(); renderSettings(body); return }
     if (e.target.closest('#ocr-run')) { const b = e.target.closest('#ocr-run'); b.disabled = true; b.textContent = 'Läuft …'; startOCR({ fresh: !!r.ocr?.done }); return }
     const b = e.target.closest('.seg button')
@@ -967,6 +983,7 @@ async function showQuote(c) {
 function onKey(e) {
   if (!r.view || r.focus || e.target.closest?.('input, textarea, select, dialog')) return
   if (document.querySelector('#dlg[open]') || Date.now() - (globalThis.__dlgClosedAt || 0) < 400) return
+  if (!$('#r-menu').hidden && e.key === 'Escape') { $('#r-menu').hidden = true; $('#r-more').setAttribute('aria-expanded', 'false'); return }
   r.lastActive = Date.now()
   const k = e.key
   if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); r.view.goLeft() }
@@ -983,6 +1000,7 @@ function onKey(e) {
   else if (k === 'p' || k === 'P') toggleAuto()
   else if (k === 'k' || k === 'K') openAIPanel()
   else if (k === 'w' || k === 'W') openFocus()
+  else if (k === '?') showHelp()
 }
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -994,6 +1012,13 @@ export function initReader() {
   $('#fn-close').onclick = hideFootnote
   $('#r-toc').onclick = () => openContents()
   $('#r-ai').onclick = () => openAIPanel()
+  // ⋯-Menü
+  const menuEl = $('#r-menu'), moreBtn = $('#r-more')
+  const setMenu = open => { menuEl.hidden = !open; moreBtn.setAttribute('aria-expanded', open) }
+  moreBtn.onclick = e => { e.stopPropagation(); setMenu(menuEl.hidden); if (!menuEl.hidden) { $('#r-tts').classList.toggle('on', r.tts?.state === 'playing'); $('#r-auto').classList.toggle('on', !!r.auto) } }
+  menuEl.addEventListener('click', () => setMenu(false))
+  document.addEventListener('pointerdown', e => { if (!menuEl.hidden && !e.target.closest('#r-menu, #r-more')) setMenu(false) })
+  $('#r-help').onclick = () => showHelp()
   $('#r-rsvp').onclick = () => openFocus()
   $('#r-search').onclick = () => openSearch()
   $('#r-bookmark').onclick = toggleBookmark
@@ -1019,6 +1044,7 @@ export function initReader() {
   })
   $('#tts-bar').addEventListener('click', e => {
     const a = e.target.closest('[data-tts]')?.dataset.tts
+    if (a === 'opts') { const bar = $('#tts-bar'); bar.classList.toggle('opts-open'); e.target.closest('[data-tts]').setAttribute('aria-expanded', bar.classList.contains('opts-open')); return }
     if (a) r.tts?.[a]()
   })
   document.addEventListener('keydown', e => { if (!$('#reader').hidden) onKey(e) })
@@ -1079,6 +1105,35 @@ async function startOCR({ fresh = false } = {}) {
   } finally {
     if (r.ocrAbort === ac) r.ocrAbort = null
   }
+}
+
+/* ---------- Bedienung erklären ---------- */
+function showHelp() {
+  const row = (k, t) => `<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`
+  dialog(`<h2>Bedienung</h2>
+    <div class="help-touch">
+      <div><b>Links tippen</b><span>zurückblättern</span></div>
+      <div><b>Mitte tippen</b><span>Leisten ein- und ausblenden</span></div>
+      <div><b>Rechts tippen</b><span>weiterblättern</span></div>
+    </div>
+    <p style="color:var(--muted);font-size:14px">Wischen blättert ebenfalls. Text lange drücken oder markieren öffnet Farben, Notiz, Wörterbuch und mehr.</p>
+    <h3>Tastatur</h3>
+    <table class="help-keys">${row('← →', 'Blättern')}${row('Leertaste', 'Weiterblättern')}${row('T', 'Inhalt')}${row('N', 'Notizen')}${row('/', 'Suchen')}${row('B', 'Lesezeichen')}${row('A', 'Schrift und Thema')}${row('R', 'Vorlesen')}${row('W', 'Fokus-Lesen')}${row('P', 'Auto-Blättern')}${row('K', 'KI-Lesehilfe')}${row('F', 'Vollbild')}${row('Esc', 'Zur Bibliothek')}</table>
+    <div class="acts"><button class="btn primary" value="ok">Verstanden</button></div>`)
+}
+
+// Einmaliger, nicht blockierender Hinweis beim ersten Buch
+let coachOff = null
+function showCoach() {
+  try { if (localStorage.getItem('coachDone')) return; localStorage.setItem('coachDone', '1') } catch { return }
+  const el = document.createElement('div')
+  el.className = 'coach'
+  el.innerHTML = `<div class="z l"><span>‹</span><b>Zurück</b></div><div class="z m"><b>Tippe in die Mitte</b><small>für Menü und Vollbild</small></div><div class="z r"><span>›</span><b>Weiter</b></div>`
+  $('#reader').append(el)
+  const off = () => { coachOff = null; el.classList.add('out'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', off, true); removeEventListener('pointerdown', off, true) }
+  coachOff = off
+  setTimeout(off, 5000)
+  setTimeout(() => { addEventListener('keydown', off, true); addEventListener('pointerdown', off, true) }, 300)
 }
 
 /* ---------- Fokus-Lesen ---------- */
