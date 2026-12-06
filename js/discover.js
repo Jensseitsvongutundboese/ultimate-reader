@@ -3,6 +3,7 @@ import { db, getSetting, setSetting } from './db.js'
 import { $, esc, toast, dialog, confirmDialog, coverColors, friendlyError } from './ui.js'
 import { importFiles, isBit, renderLibrary } from './library.js'
 import { ensureDitherFilter } from './dither.js'
+import { currentTab, markTab, previousTab } from './nav.js'
 
 const ls = (k, d) => { try { return localStorage.getItem(k) || d } catch { return d } }
 const gutendexBase = () => ls('gutendexBase', 'https://gutendex.com').replace(/\/$/, '')
@@ -38,7 +39,6 @@ const st = {
 
 /* ---------- Öffnen & Schließen ---------- */
 export function initDiscover() {
-  $('#lib-discover').addEventListener('click', () => st.open ? closeDiscover() : openDiscover())
   $('#dc-back').addEventListener('click', () => {
     if (st.tab !== 'gutenberg' && st.feeds.length > 1) { st.feeds.pop(); renderFeed() }
     else closeDiscover()
@@ -61,7 +61,7 @@ export async function openDiscover(tab) {
   st.open = true
   $('#library').classList.add('discovering')
   $('#discover').hidden = false
-  $('#lib-discover').setAttribute('aria-pressed', 'true')
+  if (currentTab() !== 'discover') markTab('discover')
   if (isBit()) ensureDitherFilter(document)
   await refreshSources()
   if (tab) st.tab = tab
@@ -75,7 +75,7 @@ export function closeDiscover() {
   st.open = false
   $('#library').classList.remove('discovering')
   $('#discover').hidden = true
-  $('#lib-discover').setAttribute('aria-pressed', 'false')
+  if (currentTab() === 'discover') markTab(previousTab() || 'home')
   renderLibrary()
 }
 
@@ -142,7 +142,9 @@ async function searchGutenberg(nextUrl) {
   if (st.open && st.tab === 'gutenberg') renderGutenberg()
 }
 
+const syncBack = () => { $('#dc-back').hidden = !(st.tab !== 'gutenberg' && st.feeds.length > 1) }
 function renderGutenberg() {
+  syncBack()
   const g = st.g
   const sel = (name, opts, v) => `<select name="${name}" aria-label="${name === 'lang' ? 'Sprache' : 'Thema'}">${opts.map(([k, l]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`
   const focused = document.activeElement?.name === 'q'
@@ -267,6 +269,7 @@ function feedItems(feed, base) {
 
 let pubIndex = []
 function renderFeed() {
+  syncBack()
   const entry = st.feeds.at(-1)
   const body = $('#dc-body')
   const cat = st.catalogs?.find(c => c.id === st.tab)

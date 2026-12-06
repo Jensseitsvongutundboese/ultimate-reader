@@ -2,8 +2,9 @@
 import { db, getSetting, setSetting } from './db.js'
 import { $, toast, dialog, esc, fmtDuration, fmtSize, cssColor } from './ui.js'
 import { initLibrary, renderLibrary, importFiles, importSample, getBooks } from './library.js'
+import { initNav, setTab } from './nav.js'
 import { initVocab } from './vocab.js'
-import { initDiscover, openDiscover, setDiscoverOpen } from './discover.js'
+import { initDiscover, openDiscover, closeDiscover, setDiscoverOpen } from './discover.js'
 import { initReader, openBook, closeBook, isReading } from './reader.js'
 import { openSyncDialog, syncNow, syncConfig } from './sync.js'
 
@@ -78,6 +79,10 @@ async function renderGoal() {
   const min = Math.floor((await todaySeconds()) / 60)
   $('#goal-txt').textContent = `${min}/${goal} Min.`
   $('#goal-arc').style.strokeDashoffset = 94.25 * (1 - Math.min(1, min / goal))
+  const gc = $('#home-goal')
+  gc.hidden = !(await db.all('books')).some(b => !b.deleted)
+  gc.innerHTML = `<svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke-dashoffset:${94.25 * (1 - Math.min(1, min / goal))}"/></svg>
+    <div><small>Tagesziel</small><strong>${min >= goal ? 'Geschafft!' : `Noch ${goal - min} Min. heute`}</strong><span>${min} von ${goal} Minuten gelesen</span></div>`
   $('#lib-goal').title = min >= goal ? 'Tagesziel erreicht!' : `Tagesziel: noch ${goal - min} Min.`
 }
 
@@ -175,7 +180,8 @@ function initDrop() {
 
 /* ---------- Start ---------- */
 async function main() {
-  initLibrary({ open })
+  initNav({ openDiscover: () => openDiscover(), closeDiscover, render: renderLibrary })
+  initLibrary({ open, openDiscoverTab: () => setTab('discover') })
   initVocab()
   initReader()
   initDrop()
@@ -190,12 +196,14 @@ async function main() {
   $('#empty').addEventListener('click', async e => {
     const act = e.target.closest('[data-act]')?.dataset.act
     if (act === 'add') $('#file-input').click()
-    if (act === 'discover') openDiscover()
+    if (act === 'discover') setTab('discover')
     if (act === 'sample') { const { lastId } = await importSample(); if (lastId) open(lastId) }
   })
   $('#lib-sync').onclick = () => openSyncDialog(renderLibrary)
   $('#lib-settings').onclick = openAppSettings
   $('#lib-goal').onclick = openAppSettings
+  $('#home-goal').onclick = openAppSettings
+  $('#home-goal').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') openAppSettings() }
 
   // Dateien über "Öffnen mit" (installierte PWA, File Handling API)
   if ('launchQueue' in window) {

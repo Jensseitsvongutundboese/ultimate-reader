@@ -1,7 +1,7 @@
 // Service Worker: offline-fähig. Eigene App-Dateien: Netz zuerst (immer aktuell), Cache als Rückfall.
 // Große Vendor-Dateien und Schriften: Cache zuerst.
-const CACHE = 'lesezeichen-v10'
-const SHELL = ['./', 'index.html', 'css/app.css', 'css/skins.css', 'js/app.js', 'js/db.js', 'js/ui.js', 'js/library.js', 'js/discover.js', 'js/ai.js', 'js/ocr.js', 'js/rsvp.js', 'js/vocab.js',
+const CACHE = 'lesezeichen-v11'
+const SHELL = ['./', 'index.html', 'css/app.css', 'css/skins.css', 'js/app.js', 'js/db.js', 'js/ui.js', 'js/library.js', 'js/discover.js', 'js/nav.js', 'js/ai.js', 'js/ocr.js', 'js/rsvp.js', 'js/vocab.js',
   'js/reader.js', 'js/tts.js', 'js/sync.js', 'js/convert.js', 'js/dither.js', 'manifest.webmanifest', 'icons/icon.svg',
   'vendor/foliate/view.js', 'vendor/foliate/paginator.js', 'vendor/foliate/epub.js', 'vendor/foliate/epubcfi.js',
   'vendor/foliate/overlayer.js', 'vendor/foliate/progress.js', 'vendor/foliate/text-walker.js', 'vendor/foliate/tts.js',

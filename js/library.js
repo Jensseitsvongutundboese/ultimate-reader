@@ -183,7 +183,7 @@ export async function renderLibrary() {
   // Weiterlesen
   const cont = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0]
   const contEl = $('#continue')
-  contEl.hidden = !cont || !!state.query
+  contEl.hidden = !cont
   if (cont) {
     contEl.dataset.id = cont.id
     const [c1, c2] = coverColors(cont.title)
@@ -191,7 +191,7 @@ export async function renderLibrary() {
       <div><small>Weiterlesen</small><h2>${esc(cont.title)}</h2>
       <div class="bar"><i style="width:${(cont.fraction * 100).toFixed(1)}%"></i></div>
       <small style="margin-top:6px">${fmtPct(cont.fraction)} gelesen${cont.author ? ' · ' + esc(cont.author) : ''}</small></div>
-      <button class="btn">Öffnen</button>`
+      <button class="btn">Weiterlesen</button>`
   }
 
   // Filtern & sortieren
@@ -207,7 +207,6 @@ export async function renderLibrary() {
     progress: (a, b) => b.fraction - a.fraction,
   }
   const list = books.filter(shelfFilter)
-    .filter(b => !q || `${b.title} ${b.author} ${(b.tags ?? []).join(' ')}`.toLowerCase().includes(q))
     .sort(sorters[state.sort])
 
   $('#empty').hidden = books.length > 0
@@ -216,9 +215,10 @@ export async function renderLibrary() {
     ? '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="7" rx="1"/><rect x="4" y="14" width="6" height="7" rx="1"/><rect x="14" y="14" width="6" height="7" rx="1"/></svg>'
     : '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>'
   $('#lib-view').title = state.view === 'list' ? 'Rasteransicht' : 'Listenansicht'
+  renderHome(books)
+  renderSearch(books)
   await renderReview(books)
   await renderVocabCard()
-  if (state.query) $('#vocab').hidden = true
   $('#grid').innerHTML = list.map(b => `
     <div class="book" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
       <div class="cover">${coverHTML(b)}
@@ -230,6 +230,49 @@ export async function renderLibrary() {
       <div class="t">${esc(b.title)}</div>
       <div class="a">${esc(b.author || 'Unbekannt')}</div>
     </div>`).join('') || (books.length ? `<p style="grid-column:1/-1;color:var(--muted)">Keine Treffer.</p>` : '')
+  ditherCovers()
+}
+
+/* ---------- Jetzt lesen: waagerechte Regale ---------- */
+const hcard = b => `
+  <div class="hbook" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
+    <div class="cover">${coverHTML(b)}
+      ${b.format !== 'EPUB' || !b.hasFile ? `<span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>` : ''}
+    </div>
+    <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    <div class="t">${esc(b.title)}</div>
+    <div class="a">${statusOf(b) === 'reading' ? `${fmtPct(b.fraction)} gelesen` : esc(b.author || 'Unbekannt')}</div>
+  </div>`
+
+function renderHome(books) {
+  const reading = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
+  const heroId = reading[0]?.id
+  const shelves = [
+    ['Weiterlesen', reading.filter(b => b.id !== heroId), 'reading'],
+    ['Als Nächstes', books.filter(b => statusOf(b) === 'new').sort((a, b) => b.addedAt - a.addedAt), 'new'],
+    ['Gelesen', books.filter(b => statusOf(b) === 'done').sort((a, b) => (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0)), 'done'],
+  ].filter(([, list]) => list.length)
+  $('#home-shelves').innerHTML = shelves.map(([title, list, id]) => `
+    <section class="hshelf" aria-label="${title}">
+      <h2>${title}${id !== 'reading' ? ` <small>${list.length}</small>` : ''}</h2>
+      <div class="hrow">${list.slice(0, 20).map(hcard).join('')}</div>
+    </section>`).join('')
+  ditherCovers()
+}
+
+/* ---------- Suche ---------- */
+function renderSearch(books) {
+  const q = state.query.trim().toLowerCase()
+  const el = $('#search-results')
+  if (!q) { el.innerHTML = books.length ? `<p class="s-hint">Suche in deiner Bibliothek nach Titel, Autor oder Schlagwort. Kostenlose Bücher findest du unter <button class="linkish" data-act="discover">Entdecken</button>.</p>` : ''; return }
+  const list = books.filter(b => `${b.title} ${b.author} ${(b.tags ?? []).join(' ')}`.toLowerCase().includes(q))
+    .sort((a, b) => a.title.localeCompare(b.title, 'de'))
+  el.innerHTML = list.map(b => `
+    <div class="srow" data-id="${esc(b.id)}" tabindex="0" role="button">
+      <div class="cover">${coverHTML(b)}</div>
+      <div class="si"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || 'Unbekannt')}</div>
+        <div class="p">${statusOf(b) === 'done' ? 'Gelesen' : statusOf(b) === 'reading' ? `${fmtPct(b.fraction)} gelesen` : esc(b.format)}</div></div>
+    </div>`).join('') || `<p class="s-hint">Keine Treffer für „${esc(state.query.trim())}“. Im Katalog nach <button class="linkish" data-act="discover">kostenlosen Büchern</button> suchen.</p>`
   ditherCovers()
 }
 
@@ -265,7 +308,7 @@ async function renderReview(books) {
   reviewList = (await db.all('annotations'))
     .filter(a => !a.deleted && a.type !== 'bookmark' && a.text && byId.has(a.bookId))
     .sort((a, b) => dayHash(today + a.id) - dayHash(today + b.id))
-  el.hidden = !reviewList.length || !!state.query
+  el.hidden = !reviewList.length
   if (el.hidden) return
   const i = state.reviewIdx % reviewList.length
   const a = reviewList[i]
@@ -280,7 +323,7 @@ async function renderReview(books) {
     </div>`
 }
 
-export function initLibrary({ open }) {
+export function initLibrary({ open, openDiscoverTab = () => {} }) {
   $('#review').addEventListener('click', e => {
     const btn = e.target.closest('[data-rv]')
     if (!btn) return
@@ -300,6 +343,27 @@ export function initLibrary({ open }) {
     if (b) { state.shelf = b.dataset.shelf; renderLibrary() }
   })
   $('#continue').addEventListener('click', e => open(e.currentTarget.dataset.id))
+  // Regale (Jetzt lesen) und Suchergebnisse
+  for (const root of [$('#home'), $('#search-results')]) {
+    root.addEventListener('click', e => {
+      const el = e.target.closest('.hbook, .srow')
+      if (e.target.closest('[data-act=discover]')) return openDiscoverTab()
+      if (!el) return
+      if (e.target.closest('[data-more]')) {
+        const r = e.target.closest('[data-more]').getBoundingClientRect()
+        return bookMenu(el.dataset.id, r.left, r.bottom + 4, open)
+      }
+      open(el.dataset.id)
+    })
+    root.addEventListener('keydown', e => {
+      const el = e.target.closest('.hbook, .srow')
+      if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el.dataset.id) }
+    })
+    root.addEventListener('contextmenu', e => {
+      const el = e.target.closest('.hbook, .srow')
+      if (el) { e.preventDefault(); bookMenu(el.dataset.id, e.clientX, e.clientY, open) }
+    })
+  }
   const grid = $('#grid')
   grid.addEventListener('click', e => {
     const el = e.target.closest('.book')

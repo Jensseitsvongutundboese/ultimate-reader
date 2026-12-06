@@ -47,6 +47,10 @@ Zum Veröffentlichen genügt jedes statische Hosting (GitHub Pages, Netlify, Clo
 Unter „Sync“ in der Bibliothek Server-Adresse, Benutzer und (App-)Passwort eintragen. Die App legt dort den Ordner `lesezeichen/` mit `state.json` und optional `books/` an.
 Der Server muss Browser-Zugriffe (CORS) für den Ursprung der App erlauben, inklusive der Methoden `GET, PUT, MKCOL` und der Header `Authorization, Content-Type`.
 
+## Aufbau der Oberfläche
+
+Unten (Handy) bzw. links (Desktop) sitzt die Navigation: **Jetzt lesen** (Weiterlesen, Regale, Tagesziel, Rückblick), **Bibliothek** (Sammlungen, Sortierung, Raster/Liste), **Entdecken** (kostenlose Bücher, OPDS) und **Suche**. Große Titel schrumpfen beim Scrollen in die Leiste. Menüs erscheinen auf dem Handy als Sheets von unten.
+
 ## Tastenkürzel
 
 | Taste | Aktion |

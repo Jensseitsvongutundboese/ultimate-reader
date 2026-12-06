@@ -387,63 +387,44 @@
 [data-skin=einbit] .coach .z { background: var(--p50); color: var(--bg) }
 [data-skin=einbit] #reader:not([hidden]) { animation: none }
 
-/* ============ KLAR (Standard seit Runde 8b) ============
-   Ruhige, helle Bibliothek: viel Weiß, große Überschrift, große Cover mit weichem Schatten,
-   Weiterlesen als helle Karte, Regale als schlichte Textreiter. Eigene Umsetzung. */
+/* ============ KLAR (Standard) ============
+   Hell und ruhig, orange Akzentfarbe. Struktur (Tab-Leiste, große Titel, Regale) steht in app.css. */
 :root[data-skin=klar] {
   --bg: light-dark(#ffffff, #000000);
-  --panel: light-dark(#f2f2f4, #1c1c1e);
+  --panel: light-dark(#f2f2f7, #1c1c1e);
   --ink: light-dark(#111114, #f4f4f6);
   --muted: light-dark(#6b6b72, #9a9aa2);
-  --line: light-dark(#e5e5ea, #2c2c2e);
+  --line: light-dark(#e3e3e8, #2c2c2e);
   --brand: light-dark(#d9600f, #ff8a3d);
   --support: light-dark(#3a6ea5, #6aa0d8);
   --accent: light-dark(#d9600f, #ff8a3d);
   --hero: var(--panel); --hero-ink: var(--ink);
   --btn-r: 999px; --in-r: 10px; --card-r: 16px; --cover-r: 4px;
-  --shadow: 0 2px 6px rgb(0 0 0 / .08), 0 14px 30px -10px rgb(0 0 0 / .28);
-  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow: 0 1px 3px rgb(0 0 0 / .1), 0 12px 26px -10px rgb(0 0 0 / .3);
 }
-[data-skin=klar] .lib-head { border-bottom: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.6) blur(18px) }
-[data-skin=klar] .brand svg { display: none }
-[data-skin=klar] .brand h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em }
-[data-skin=klar] .lib-tools .btn.ghost { color: var(--brand) }
-[data-skin=klar] #lib-add { background: none; color: var(--brand); padding: 0 10px }
-[data-skin=klar] #lib-add svg { width: 26px; height: 26px; stroke-width: 2.4 }
-[data-skin=klar] .search-box input, [data-skin=klar] #lib-sort { border: 0; background: var(--panel) }
-[data-skin=klar] .search-box input { padding-inline-start: 36px; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E") no-repeat 11px 50% / 17px }
-/* Regale als Textreiter mit Unterstrich */
-[data-skin=klar] .shelves { gap: 22px; padding-top: 6px; border-bottom: 1px solid var(--line); margin: 0 max(4vw, 16px); padding-inline: 0 }
-[data-skin=klar] .shelves button { border: 0; background: none; border-radius: 0; padding: 0 0 10px; min-height: 40px; color: var(--muted); font-size: 15px; box-shadow: inset 0 -2px 0 transparent }
-[data-skin=klar] .shelves button[aria-pressed=true] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink) }
-/* Weiterlesen: helle, große Karte */
-[data-skin=klar] .continue { background: var(--panel); color: var(--ink); box-shadow: none; padding: 22px; gap: 22px; margin-top: 22px }
+[data-skin=klar] .shelves { gap: 8px }
+[data-skin=klar] .shelves button { border: 0; background: var(--panel); color: var(--ink); font-weight: 600; font-size: 14px }
+[data-skin=klar] .shelves button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+[data-skin=klar] .continue { background: var(--panel); color: var(--ink); box-shadow: none; padding: 20px; gap: 20px }
 [data-skin=klar] .continue img, [data-skin=klar] .continue .ph { width: 104px; border-radius: 4px; box-shadow: var(--shadow) }
-[data-skin=klar] .continue .ph-mini { width: 104px }
+[data-skin=klar] .continue .ph-mini { width: 104px; padding: 12px 10px; justify-content: flex-start }
+[data-skin=klar] .continue .ph-mini b { font-size: 13px; overflow-wrap: normal; hyphens: auto; -webkit-line-clamp: 5 }
 [data-skin=klar] .continue small { color: var(--muted); opacity: 1; font-weight: 600 }
 [data-skin=klar] .continue small:first-child { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--brand) }
 [data-skin=klar] .continue h2 { font-size: clamp(21px, 3.2vw, 30px); font-weight: 800; letter-spacing: -.02em }
 [data-skin=klar] .continue .bar { background: var(--line); height: 4px }
 [data-skin=klar] .continue .bar i { background: var(--brand) }
 [data-skin=klar] .continue .btn { background: var(--brand); color: #fff }
-/* Raster: große Cover, nur Schatten, Text klein darunter */
-[data-skin=klar] .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 40px 28px; padding-top: 30px; align-items: end }
-@media (max-width: 480px) { [data-skin=klar] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px } }
+[data-skin=klar] .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 34px 26px }
+@media (max-width: 480px) { [data-skin=klar] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px } }
 [data-skin=klar] .cover { border-radius: 4px; box-shadow: var(--shadow); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s }
-[data-skin=klar] .book:hover .cover { transform: translateY(-6px) scale(1.015); box-shadow: 0 4px 10px rgb(0 0 0 / .1), 0 24px 40px -12px rgb(0 0 0 / .35) }
+[data-skin=klar] :is(.book, .hbook):hover .cover { transform: translateY(-5px) scale(1.012); box-shadow: 0 4px 10px rgb(0 0 0 / .1), 0 22px 38px -12px rgb(0 0 0 / .35) }
 [data-skin=klar] .ph::after { display: none }
 [data-skin=klar] .ph { justify-content: flex-start; gap: 8px; padding: 18px 14px }
-[data-skin=klar] .ph b { font-size: 17px; font-weight: 750; letter-spacing: -.01em }
+[data-skin=klar] .ph b { font-size: 17px; font-weight: 750; letter-spacing: -.01em; overflow-wrap: normal; hyphens: auto }
 [data-skin=klar] .pbar { height: 3px; margin-top: 4px; background: var(--line) }
 [data-skin=klar] .pbar i { background: var(--brand) }
-[data-skin=klar] .book .t { font-size: 14px; font-weight: 600 }
-[data-skin=klar] .book .more { background: rgb(0 0 0 / .45); backdrop-filter: blur(6px) }
+[data-skin=klar] :is(.book, .hbook) .t { font-size: 14px; font-weight: 600 }
+[data-skin=klar] :is(.book, .hbook) .more { background: rgb(0 0 0 / .45); backdrop-filter: blur(6px) }
 [data-skin=klar] .done-badge { background: var(--brand) }
-[data-skin=klar] .empty .btn.primary { background: var(--brand) }
-[data-skin=klar] dialog { border-radius: 16px }
-@media (max-width: 600px) {
-  [data-skin=klar] .brand h1 { font-size: 30px }
-}
-[data-skin=klar] .continue .ph-mini { padding: 12px 10px; justify-content: flex-start }
-[data-skin=klar] .continue .ph-mini b { font-size: 13px; overflow-wrap: normal; hyphens: auto; -webkit-line-clamp: 5 }
-[data-skin=klar] .ph b { overflow-wrap: normal; hyphens: auto }
+[data-skin=klar] .btn.primary { background: var(--brand) }
