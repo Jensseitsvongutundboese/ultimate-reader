@@ -124,11 +124,14 @@ document.addEventListener('click', e => {
 })
 
 // Deterministische Coverfarben für Bücher ohne Cover
-const PALETTES = [['#2c5d4a', '#16342a'], ['#2d5575', '#16303f'], ['#7d3a2c', '#431d16'], ['#45446f', '#232240'], ['#6e5c2c', '#38301a'], ['#3f6a46', '#1d3a24'], ['#74304f', '#3c1829'], ['#8a5a2b', '#4a2f15'], ['#2b2b30', '#16161a'], ['#a8432f', '#5e2318'], ['#3a6b6e', '#1d3a3c'], ['#5b4a78', '#2e2540']]
+const PALETTES = [['#2c5d4a'], ['#2d5575'], ['#7d3a2c'], ['#45446f'], ['#6e5c2c'], ['#3f6a46'], ['#74304f'], ['#8a5a2b'], ['#2b2b30'], ['#a8432f'], ['#3a6b6e'], ['#5b4a78'],
+  ['#1f4e5f'], ['#6b2d3a'], ['#4d5d2a'], ['#8b6f3d'], ['#334a7a'], ['#5c3d2e'], ['#2f6b5f'], ['#7a4f6d'], ['#3d3d52'], ['#9a5b3c'], ['#285b3b'], ['#59314a']]
+// FNV-1a: gleichmäßig verteilt, damit Nachbarn sich unterscheiden
+export const hashStr = str => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h }
 export function coverColors(str) {
-  let h = 0
-  for (const c of String(str)) h = (h * 31 + c.codePointAt(0)) >>> 0
-  return PALETTES[h % PALETTES.length]
+  const h = hashStr(str)
+  const c = PALETTES[h % PALETTES.length][0]
+  return [c, c]
 }
 
 export function download(blob, name) {

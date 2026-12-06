@@ -334,6 +334,7 @@ function onLoad({ detail: { doc, index } }) {
       }
       r.lastCenterTap = now
       $('#reader').classList.toggle('immersive')
+      try { if ($('#reader').classList.contains('immersive') && !localStorage.getItem('immHint')) { localStorage.setItem('immHint', '1'); toast('In die Mitte tippen, um die Leisten wieder einzublenden', 4500) } } catch {}
     }, 30)
   })
   if (r.fixed) {
@@ -1145,12 +1146,13 @@ function showCoach() {
   try { if (localStorage.getItem('coachDone')) return; localStorage.setItem('coachDone', '1') } catch { return }
   const el = document.createElement('div')
   el.className = 'coach'
-  el.innerHTML = `<div class="z l"><span>‹</span><b>Zurück</b></div><div class="z m"><b>Tippe in die Mitte</b><small>für Menü und Vollbild</small></div><div class="z r"><span>›</span><b>Weiter</b></div>`
+  el.innerHTML = `<div class="cc" role="note"><strong>So liest du</strong><p><b>Links oder rechts tippen</b> blättert um.</p><p><b>In die Mitte tippen</b> blendet die Leisten ein und aus.</p><button type="button">Verstanden</button></div>`
+  el.querySelector('button').onclick = () => off()
   $('#reader').append(el)
-  const off = () => { coachOff = null; el.classList.add('out'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', off, true); removeEventListener('pointerdown', off, true) }
+  const off = () => { coachOff = null; el.classList.add('out'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', off, true); }
   coachOff = off
-  setTimeout(off, 5000)
-  setTimeout(() => { addEventListener('keydown', off, true); addEventListener('pointerdown', off, true) }, 300)
+  setTimeout(off, 14000)
+  addEventListener('keydown', off, true)
 }
 
 /* ---------- Fokus-Lesen ---------- */

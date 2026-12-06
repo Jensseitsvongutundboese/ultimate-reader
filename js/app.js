@@ -77,7 +77,7 @@ async function todaySeconds() {
 async function renderGoal() {
   const goal = await getSetting('goal', 20)
   const min = Math.floor((await todaySeconds()) / 60)
-  $('#goal-txt').textContent = `${min}/${goal} Min.`
+  $('#goal-txt').textContent = `Tagesziel ${min}/${goal} Min.`
   $('#goal-arc').style.strokeDashoffset = 94.25 * (1 - Math.min(1, min / goal))
   const gc = $('#home-goal')
   gc.hidden = !(await db.all('books')).some(b => !b.deleted)

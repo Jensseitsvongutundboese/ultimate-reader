@@ -94,86 +94,64 @@
 [data-skin=holzregal] .review small, [data-skin=holzregal] .review .btn { color: #6b4a2c }
 [data-skin=holzregal] .review blockquote { font-family: var(--display) }
 
-/* ============ MITTERNACHT ============ */
+/* ============ MITTERNACHT: dunkel, Farbe und Schrift, sonst ruhig ============ */
 :root[data-skin=mitternacht] {
   color-scheme: dark;
-  --bg: #070b1a;
-  --panel: rgb(20 28 56 / .92);
-  --ink: #eaf0ff;
-  --muted: #b8c2e4;
-  --line: rgb(140 160 255 / .18);
-  --brand: #5ef2c2;
-  --support: #7a7cff;
-  --accent: #5ef2c2;
-  --hero: linear-gradient(120deg, #1d2b6b, #3b1d6b 60%, #0f4d4a); --hero-ink: #eaf0ff;
-  --btn-r: 14px; --in-r: 12px; --card-r: 22px; --cover-r: 10px;
-  --shadow: 0 10px 30px rgb(0 0 0 / .5);
+  --bg: #0c1122;
+  --panel: #151c33;
+  --ink: #e8ecf8;
+  --muted: #aab3cf;
+  --line: #2a3354;
+  --brand: #e8ecf8;
+  --support: #8fa2ff;
+  --accent: #7fd6c4;
+  --tab-on: #7fd6c4;
+  --hero: #151c33; --hero-ink: #e8ecf8;
+  --btn-r: 8px; --in-r: 8px; --card-r: 10px; --cover-r: 2px;
+  --shadow: 0 0 0 .5px rgb(255 255 255 / .12), 0 2px 8px rgb(0 0 0 / .5);
   --display: "Space Grotesk", system-ui, sans-serif;
   --ui: "Space Grotesk", system-ui, sans-serif;
 }
-[data-skin=mitternacht] body {
-  background:
-    radial-gradient(1200px 500px at 10% -10%, rgb(94 242 194 / .16), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgb(122 124 255 / .22), transparent 60%),
-    radial-gradient(1px 1px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 60%, #fff6, transparent),
-    radial-gradient(1px 1px at 40% 80%, #fff5, transparent), radial-gradient(1.5px 1.5px at 85% 20%, #fff9, transparent),
-    #070b1a fixed;
-}
-[data-skin=mitternacht] .lib-head { background: rgb(7 11 26 / .6); border-bottom-color: var(--line) }
-[data-skin=mitternacht] .brand { color: var(--accent); filter: drop-shadow(0 0 10px rgb(94 242 194 / .6)) }
-[data-skin=mitternacht] .btn.primary { background: linear-gradient(120deg, #5ef2c2, #7a7cff); color: #070b1a; box-shadow: 0 0 24px rgb(94 242 194 / .35) }
-[data-skin=mitternacht] .shelves button { background: rgb(255 255 255 / .04); border-color: var(--line); backdrop-filter: blur(8px) }
-[data-skin=mitternacht] .shelves button[aria-pressed=true] { background: var(--accent); color: #070b1a; border-color: var(--accent); box-shadow: 0 0 18px rgb(94 242 194 / .45) }
-[data-skin=mitternacht] .continue { background: var(--hero); border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 20px 60px rgb(59 29 107 / .5) }
-[data-skin=mitternacht] .continue .bar i { background: linear-gradient(90deg, #5ef2c2, #7a7cff); box-shadow: 0 0 12px #5ef2c2 }
-[data-skin=mitternacht] .continue .btn { background: #eaf0ff; color: #1d2b6b }
-[data-skin=mitternacht] .cover { box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 14px 30px rgb(0 0 0 / .6) }
-[data-skin=mitternacht] .book:hover .cover { transform: translateY(-6px) scale(1.02); box-shadow: 0 0 0 1px rgb(94 242 194 / .5), 0 0 36px rgb(94 242 194 / .35), 0 18px 40px rgb(0 0 0 / .6) }
-[data-skin=mitternacht] .pbar i { background: linear-gradient(90deg, #5ef2c2, #7a7cff) }
-[data-skin=mitternacht] .ph { background: linear-gradient(160deg, #1d2b6b, #3b1d6b) }
-[data-skin=mitternacht] .ph::after { background: var(--accent); box-shadow: 0 0 12px var(--accent) }
-[data-skin=mitternacht] .panel, [data-skin=mitternacht] .dlg, [data-skin=mitternacht] .menu { backdrop-filter: blur(18px); border: 1px solid var(--line) }
-[data-skin=mitternacht] .review { background: rgb(255 255 255 / .04); border: 1px solid var(--line); backdrop-filter: blur(10px) }
+[data-skin=mitternacht] .lt-actions .btn { color: var(--ink) }
+[data-skin=mitternacht] .btn.primary { background: var(--accent); color: #0c1122 }
+[data-skin=mitternacht] .shelves button { background: none; border: 0; border-radius: 0; padding: 0 0 9px; color: var(--muted); box-shadow: inset 0 -2px 0 transparent }
+[data-skin=mitternacht] .shelves { border-bottom: .5px solid var(--line); gap: 20px; padding: 0 }
+[data-skin=mitternacht] .shelves button[aria-pressed=true] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
+[data-skin=mitternacht] .pbar i { background: var(--accent) }
+[data-skin=mitternacht] .cover { box-shadow: var(--shadow) }
+[data-skin=mitternacht] :is(.book, .hbook):hover .cover { transform: none }
+[data-skin=mitternacht] .review { background: none; border: 0; border-bottom: .5px solid var(--line); border-radius: 0 }
+[data-skin=mitternacht] .tabbar { background: color-mix(in srgb, var(--bg) 92%, transparent) }
 
-/* ============ BONBON ============ */
+/* ============ BONBON: warm und rund, Farbe und Schrift, sonst ruhig ============ */
 :root[data-skin=bonbon] {
-  --bg: light-dark(#fff1e8, #2a1630);
-  --panel: light-dark(#ffffff, #3a2142);
-  --ink: light-dark(#3a1f4a, #ffe9f2);
+  --bg: light-dark(#fff6ee, #261629);
+  --panel: light-dark(#ffffff, #35213a);
+  --ink: light-dark(#3a1f4a, #ffeaf2);
   --muted: light-dark(#6a4a78, #d6b4d8);
   --tab-on: light-dark(#b0245a, #ff8fb8);
-  --line: light-dark(#f6d3c4, #57345f);
-  --brand: #ff4f8b;
-  --support: #2bb8a3;
-  --accent: #ffc23d;
-  --hero: #7c5cff; --hero-ink: #ffffff;
-  --btn-r: 999px; --in-r: 18px; --card-r: 28px; --cover-r: 18px;
-  --shadow: 0 6px 0 light-dark(#f2c6b3, #1a0c1e);
+  --line: light-dark(#f1d9cb, #4d3055);
+  --brand: light-dark(#3a1f4a, #ffeaf2);
+  --support: #157565;
+  --accent: light-dark(#d6336c, #ff8fb8);
+  --hero: var(--panel); --hero-ink: var(--ink);
+  --btn-r: 999px; --in-r: 14px; --card-r: 16px; --cover-r: 6px;
+  --shadow: 0 1px 2px rgb(58 31 74 / .18), 0 6px 14px -6px rgb(58 31 74 / .3);
   --display: "Fredoka", "Nunito", system-ui, sans-serif;
   --ui: "Fredoka", "Nunito", system-ui, sans-serif;
 }
-[data-skin=bonbon] body { background: radial-gradient(circle at 15% 10%, light-dark(#ffe0ee, #3d1c45) 0 18%, transparent 19%), radial-gradient(circle at 90% 30%, light-dark(#dff7ef, #1f3340) 0 14%, transparent 15%), var(--bg) fixed }
-[data-skin=bonbon] .lib-head { background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 0 }
-[data-skin=bonbon] .brand { color: var(--brand) }
-[data-skin=bonbon] .brand h1 { font-weight: 700; font-size: 26px }
-[data-skin=bonbon] .btn.primary { background: var(--brand); box-shadow: 0 5px 0 #c92a63 }
-[data-skin=bonbon] .btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #c92a63 }
-[data-skin=bonbon] .shelves button { border: 0; background: var(--panel); box-shadow: 0 3px 0 var(--line); font-weight: 600 }
-[data-skin=bonbon] .shelves button[aria-pressed=true] { background: #157565; color: #fff; box-shadow: 0 3px 0 #0e4f44 }
-[data-skin=bonbon] .cover { box-shadow: 0 8px 0 light-dark(#f2c6b3, #1a0c1e) }
-[data-skin=bonbon] .book:nth-child(odd):hover .cover { transform: translateY(-8px) rotate(-3deg) }
-[data-skin=bonbon] .book:nth-child(even):hover .cover { transform: translateY(-8px) rotate(3deg) }
-[data-skin=bonbon] .cover { transition: transform .35s cubic-bezier(.34, 1.8, .6, 1) }
-[data-skin=bonbon] .pbar { height: 8px; border-radius: 4px }
-[data-skin=bonbon] .pbar i { background: linear-gradient(90deg, var(--brand), var(--accent)); border-radius: 4px }
-[data-skin=bonbon] .book .t { font-weight: 600; font-size: 15px }
-[data-skin=bonbon] .continue { box-shadow: 0 8px 0 #5536d6 }
-[data-skin=bonbon] .continue .bar i { background: var(--accent) }
-[data-skin=bonbon] .ph { background: linear-gradient(160deg, var(--brand), #7c5cff) }
-[data-skin=bonbon] .ph::after { background: var(--accent); clip-path: circle(50%); width: 22px; height: 22px; top: 10px; right: 10px }
-[data-skin=bonbon] .badge { border-radius: 999px; background: #fff; color: #3a1f4a }
-[data-skin=bonbon] .review { background: var(--panel); box-shadow: var(--shadow) }
-[data-skin=bonbon] .empty svg rect { rx: 10px }
+[data-skin=bonbon] .lt-actions .btn { color: var(--ink) }
+[data-skin=bonbon] .lt-large { font-weight: 700 }
+[data-skin=bonbon] .btn.primary { background: var(--accent); color: #fff }
+[data-skin=bonbon] .shelves button { background: none; border: 0; border-radius: 0; padding: 0 0 9px; color: var(--muted); font-weight: 600; box-shadow: inset 0 -3px 0 transparent }
+[data-skin=bonbon] .shelves { border-bottom: .5px solid var(--line); gap: 20px; padding: 0 }
+[data-skin=bonbon] .shelves button[aria-pressed=true] { background: none; color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent) }
+[data-skin=bonbon] .shelves .count { display: none }
+[data-skin=bonbon] .cover { box-shadow: var(--shadow) }
+[data-skin=bonbon] :is(.book, .hbook):hover .cover { transform: none }
+[data-skin=bonbon] .pbar i { background: var(--accent) }
+[data-skin=bonbon] .badge { background: rgb(58 31 74 / .7); color: #fff }
+[data-skin=bonbon] .review { background: none; box-shadow: none; border-bottom: .5px solid var(--line); border-radius: 0 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-skin] .cover { transition: none !important }
@@ -284,12 +262,14 @@
 :root[data-skin=einbit][data-theme=dark] .dz { filter: invert(1) }
 :root[data-skin=einbit][data-theme=light] .dz { filter: none }
 [data-skin=einbit] .cover img:not(.dz) { visibility: hidden } /* bis das Raster fertig ist */
-[data-skin=einbit] .ph { background: var(--diag); color: var(--ink); padding: 40px 12px 12px }
+[data-skin=einbit] .ph { background: var(--diag); color: var(--ink); padding: 14px; gap: 8px; justify-content: space-between; font-family: var(--ui) }
+[data-skin=einbit] .ph b, [data-skin=einbit] .ph span { margin: 0 }
+[data-skin=einbit] .ph b { padding: 0 !important; border: 0 !important; background: var(--bg); box-shadow: 0 0 0 6px var(--bg); outline: 2px solid var(--ink); outline-offset: 6px; margin: 6px !important }
 [data-skin=einbit] .ph span:empty { display: none }
 [data-skin=einbit] .ph b, [data-skin=einbit] .ph span { background: var(--bg); border: 2px solid var(--ink); padding: 6px 8px; -webkit-line-clamp: 6 }
-[data-skin=einbit] .ph b { font: 700 15px/1.2 var(--display); display: block }
-[data-skin=einbit] .ph span { font-size: 11px; align-self: flex-start; opacity: 1 }
-[data-skin=einbit] .ph::after { background: var(--ink); right: 14px }
+[data-skin=einbit] .ph b { font: 700 15px/1.2 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; min-height: 0; flex: 0 1 auto }
+[data-skin=einbit] .ph span { font-size: 11px; align-self: flex-start; opacity: 1; flex: none; max-width: 100%; letter-spacing: 0; text-transform: none; border-top-width: 2px }
+
 [data-skin=einbit] .badge { background: var(--ink); color: var(--bg); border-radius: 0; font: 700 11px/1.4 var(--display); letter-spacing: 0 }
 [data-skin=einbit] .done-badge { background: var(--ink); color: var(--bg); border-radius: 0 }
 [data-skin=einbit] .more { background: var(--ink) !important; color: var(--bg) !important; border-radius: 0 !important }
@@ -407,9 +387,6 @@
 [data-skin=klar] .shelves button { border: 0; background: var(--panel); color: var(--ink); font-weight: 600; font-size: 14px }
 [data-skin=klar] .shelves button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
 [data-skin=klar] .continue { background: var(--panel); color: var(--ink); box-shadow: none; padding: 20px; gap: 20px }
-[data-skin=klar] .continue img, [data-skin=klar] .continue .ph { width: 104px; border-radius: 4px; box-shadow: var(--shadow) }
-[data-skin=klar] .continue .ph-mini { width: 104px; padding: 12px 10px; justify-content: flex-start }
-[data-skin=klar] .continue .ph-mini b { font-size: 13px; overflow-wrap: normal; hyphens: auto; -webkit-line-clamp: 5 }
 [data-skin=klar] .continue small { color: var(--muted); opacity: 1; font-weight: 600 }
 [data-skin=klar] .continue small:first-child { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--brand) }
 [data-skin=klar] .continue h2 { font-size: clamp(21px, 3.2vw, 30px); font-weight: 800; letter-spacing: -.02em }
@@ -420,9 +397,6 @@
 @media (max-width: 480px) { [data-skin=klar] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px } }
 [data-skin=klar] .cover { border-radius: 4px; box-shadow: var(--shadow); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s }
 [data-skin=klar] :is(.book, .hbook):hover .cover { transform: translateY(-5px) scale(1.012); box-shadow: 0 4px 10px rgb(0 0 0 / .1), 0 22px 38px -12px rgb(0 0 0 / .35) }
-[data-skin=klar] .ph::after { display: none }
-[data-skin=klar] .ph { justify-content: flex-start; gap: 8px; padding: 18px 14px }
-[data-skin=klar] .ph b { font-size: 17px; font-weight: 750; letter-spacing: -.01em; overflow-wrap: normal; hyphens: auto }
 [data-skin=klar] .pbar { height: 3px; margin-top: 4px; background: var(--line) }
 [data-skin=klar] .pbar i { background: var(--brand) }
 [data-skin=klar] :is(.book, .hbook) .t { font-size: 14px; font-weight: 600 }
@@ -452,7 +426,7 @@
   --muted: light-dark(#76767c, #98989f);
   --line: light-dark(#e6e6e8, #2e2e30);
   --brand: light-dark(#111114, #f4f4f6);
-  --accent: light-dark(#c8481c, #ff8a50);
+  --accent: light-dark(#8c2f39, #e58b94);
   --btn-r: 8px; --in-r: 8px; --card-r: 10px; --cover-r: 2px;
   --shadow: 0 0 0 .5px rgb(0 0 0 / .14), 0 1px 3px rgb(0 0 0 / .22);
 }
@@ -518,29 +492,16 @@
 [data-skin=klar] .bd-list .danger-text { color: var(--danger) }
 
 /* Generierte Cover: ruhige Vollflächen mit Buchsatz statt Verlauf und Deko */
-[data-skin=klar] .ph, [data-skin=klar] .ph-v1, [data-skin=klar] .ph-v2, [data-skin=klar] .ph-v3 { background: var(--c1); box-shadow: none; padding: 16px 14px; gap: 0; justify-content: space-between; font-family: Georgia, "Iowan Old Style", "Times New Roman", serif }
-[data-skin=klar] .ph::after { display: none }
-[data-skin=klar] .ph b { font-weight: 700; font-size: 17px; line-height: 1.18; letter-spacing: 0; hyphens: auto; overflow-wrap: normal; -webkit-line-clamp: 6 }
-[data-skin=klar] .ph span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; font-family: var(--ui) }
 /* Variante 1: Titel unten, Autor oben */
-[data-skin=klar] .ph-v1 { flex-direction: column-reverse }
 /* Variante 2: Papierton, dunkle Schrift, mittig */
-[data-skin=klar] .ph-v2 { background: #efe9dc; color: #23211c; text-align: center; justify-content: center; gap: 14px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08) }
-[data-skin=klar] .ph-v2 span { order: 3; opacity: .7; border-top: 1px solid rgb(0 0 0 / .25); padding-top: 12px; margin-inline: 18% }
-[data-skin=klar] .ph-v2 b { text-align: center }
 /* Variante 3: Serifenlos, kräftig, Titel unten */
-[data-skin=klar] .ph-v3 { font-family: var(--ui); flex-direction: column-reverse; background: var(--c2) }
-[data-skin=klar] .ph-v3 b { font-size: 19px; font-weight: 800; letter-spacing: -.02em }
-[data-skin=klar] .ph-v3 span { margin-bottom: 10px }
-[data-skin=klar] .continue .ph-mini, [data-skin=klar] .srow .ph { font-family: var(--ui) }
 
 /* Mehr Vielfalt bei generierten Covern: Initiale und zwei weitere Satzbilder */
-[data-skin=klar] .ph .ini { display: none; font-style: normal }
-[data-skin=klar] .ph-v4 { background: var(--c1); justify-content: flex-start; gap: 10px }
-[data-skin=klar] .ph-v4 .ini { display: block; font: 400 88px/0.9 Georgia, "Iowan Old Style", serif; opacity: .92; margin: 6px 0 4px -3px }
-[data-skin=klar] .ph-v4 b { font-size: 15px; font-weight: 600; letter-spacing: .01em }
-[data-skin=klar] .ph-v4 span { margin-top: auto }
-[data-skin=klar] .ph-v5 { background: var(--c1); padding: 0; justify-content: flex-start }
-[data-skin=klar] .ph-v5 b { display: block; padding: 18px 14px 0; font-size: 18px; flex: 1 }
-[data-skin=klar] .ph-v5 span { display: block; background: #efe9dc; color: #23211c; opacity: 1; padding: 11px 14px; margin: 0; font-size: 10.5px }
-[data-skin=klar] .hbook .ph-v5 span { display: block }
+
+/* Klar: eigene Handschrift. Papier, Tinte und Bordeaux; Titel in Serife */
+[data-skin=klar] .lt-large, [data-skin=klar] .hshelf h2, [data-skin=klar] .empty h2, [data-skin=klar] .s-recent h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif }
+[data-skin=klar] .lt-large { font-weight: 700; font-size: 34px; letter-spacing: -.01em }
+[data-skin=klar] .hshelf h2 { font-weight: 600; font-size: 21px }
+[data-skin=klar] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+[data-skin=klar] .search-box input:focus-visible { outline-offset: 0 }
+[data-skin=klar] .grid:not(.list) .book .st, [data-skin=klar] .hbook .a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }

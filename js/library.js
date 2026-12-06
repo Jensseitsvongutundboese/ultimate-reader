@@ -1,6 +1,6 @@
 // Bibliothek: Import, Metadaten, Cover, Regale, Raster.
 import { db } from './db.js'
-import { $, esc, fmtPct, fmtDate, fmtSize, toast, menu, dialog, confirmDialog, coverColors, download } from './ui.js'
+import { $, hashStr, esc, fmtPct, fmtDate, fmtSize, toast, menu, dialog, confirmDialog, coverColors, download } from './ui.js'
 import { txtToFB2, sampleBook } from './convert.js'
 import { touch } from './sync.js'
 import { ditherURL } from './dither.js'
@@ -74,6 +74,11 @@ export async function makeCover(book) {
   return cover ? shrinkImage(cover) : null
 }
 
+const niceTitle = name => {
+  const t = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim()
+  return t.charAt(0).toLocaleUpperCase('de') + t.slice(1)
+}
+
 export async function importFiles(fileList, extra = {}) {
   const files = [...fileList]
   if (!files.length) return 0
@@ -102,7 +107,7 @@ export async function importFiles(fileList, extra = {}) {
       const record = {
         ...(existing ?? {}),
         id, format,
-        title: (t => t && !/^(about:blank|untitled|unbenannt|document)$/i.test(t.trim()) ? t : '')(langMap(m.title)) || original.name.replace(/\.[^.]+$/, ''),
+        title: (t => t && !/^(about:blank|untitled|unbenannt|document)$/i.test(t.trim()) ? t : '')(langMap(m.title)) || niceTitle(original.name),
         author: contributor(m.author) || '',
         language: Array.isArray(m.language) ? m.language[0] : (m.language || ''),
         publisher: contributor(m.publisher) || '',
@@ -173,10 +178,9 @@ function coverHTML(b) {
     coverUrls.push(url)
     return `<img src="${url}" alt="" loading="lazy">`
   }
-  const [c1, c2] = coverColors(b.title)
-  // vier ruhige Varianten, damit nicht alle generierten Cover gleich aussehen
-  const v = [...(b.title || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6
-  return `<div class="ph ph-v${v}" style="--c1:${c1};--c2:${c2}"><i class="ini" aria-hidden="true">${esc([...(b.title || '?').replace(/^[^\p{L}\p{N}]+/u, '')][0] ?? '?')}</i><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
+  const [c1] = coverColors(b.title)
+  const paper = (hashStr(b.title + '|p') >>> 9) % 4 === 0 // jedes vierte Buch im Papierton
+  return `<div class="ph${paper ? ' ph-p' : ''}" style="--c1:${c1}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
 }
 
 export async function renderLibrary() {
@@ -240,7 +244,7 @@ export async function renderLibrary() {
         ${b.format !== 'EPUB' || !b.hasFile ? `<span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>` : ''}
         ${statusOf(b) === 'done' ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ''}
       </div>
-      <span class="st">${statusOf(b) === 'done' ? 'Gelesen' : statusOf(b) === 'reading' ? fmtPct(b.fraction) : 'Neu'}</span>
+      <span class="st">${esc(subline(b))}</span>
       <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
       <div class="pbar"><i style="width:${(b.fraction * 100).toFixed(1)}%"></i></div>
       <div class="t">${esc(b.title)}</div>
@@ -250,6 +254,7 @@ export async function renderLibrary() {
 }
 
 /* ---------- Jetzt lesen: waagerechte Regale ---------- */
+const subline = b => [b.author, b.format !== 'EPUB' ? b.format : '', statusOf(b) === 'done' ? 'Gelesen' : statusOf(b) === 'reading' ? fmtPct(b.fraction) : 'Neu'].filter(Boolean).join(' · ')
 const hcard = b => `
   <div class="hbook" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} öffnen">
     <div class="cover">${coverHTML(b)}
@@ -257,10 +262,11 @@ const hcard = b => `
     </div>
     <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     <div class="t">${esc(b.title)}</div>
-    <div class="a">${statusOf(b) === 'reading' ? `${fmtPct(b.fraction)} gelesen` : statusOf(b) === 'done' ? 'Gelesen' : esc(b.author || 'Neu')}</div>
+    <div class="a">${esc(subline(b))}</div>
   </div>`
 
 function renderHome(books) {
+  $('#home-links').hidden = !books.length
   const reading = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
   const heroId = reading[0]?.id
   const shelves = [
@@ -377,7 +383,7 @@ export function initLibrary({ open, openDiscoverTab = () => {} }) {
       const gs = e.target.closest('[data-goshelf]')
       if (gs) { state.shelf = gs.dataset.goshelf; setTab('library'); return renderLibrary() }
       const el = e.target.closest('.hbook, .srow')
-      if (e.target.closest('[data-act=discover]')) return openDiscoverTab()
+      if (e.target.closest('[data-act=discover], #home-disc')) return openDiscoverTab()
       const rq = e.target.closest('[data-q]')
       if (rq) { $('#lib-search').value = state.query = rq.dataset.q; return renderLibrary() }
       if (e.target.closest('[data-clear-recent]')) { try { localStorage.removeItem('recentSearches') } catch {} ; return renderLibrary() }
