@@ -124,7 +124,7 @@ document.addEventListener('click', e => {
 })
 
 // Deterministische Coverfarben für Bücher ohne Cover
-const PALETTES = [['#1f5c50', '#0f2f29'], ['#2f6f8f', '#173a4c'], ['#7a3b2e', '#3d1d17'], ['#4b4a7a', '#24233d'], ['#6b5a2a', '#352d15'], ['#2e5e3a', '#16301d'], ['#7a2e55', '#3d172b']]
+const PALETTES = [['#2c5d4a', '#16342a'], ['#2d5575', '#16303f'], ['#7d3a2c', '#431d16'], ['#45446f', '#232240'], ['#6e5c2c', '#38301a'], ['#3f6a46', '#1d3a24'], ['#74304f', '#3c1829'], ['#8a5a2b', '#4a2f15'], ['#2b2b30', '#16161a'], ['#a8432f', '#5e2318'], ['#3a6b6e', '#1d3a3c'], ['#5b4a78', '#2e2540']]
 export function coverColors(str) {
   let h = 0
   for (const c of String(str)) h = (h * 31 + c.codePointAt(0)) >>> 0

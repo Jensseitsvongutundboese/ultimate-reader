@@ -25,10 +25,10 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h9a3 3 0 0 1 3 3v19a3 3 0 0 0-3-3H6z" fill="currentColor" opacity=".55"/><path d="M26 5h-9a3 3 0 0 0-3 3v19a3 3 0 0 1 3-3h9z" fill="currentColor"/><path d="M20 5v9l2.5-2 2.5 2V5" fill="var(--accent)"/></svg>
       <h1>Lesezeichen</h1>
     </div>
-    <button id="tab-home" class="tab" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.2 5 7.6 4.5 4.5 4.5v13c3.1 0 5.7.5 7.5 2 1.8-1.5 4.4-2 7.5-2v-13c-3.1 0-5.7.5-7.5 2zM12 6.5v13"/></svg><span>Jetzt lesen</span></button>
-    <button id="tab-library" class="tab" data-tab="library"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="4.5" height="16" rx="1"/><rect x="10" y="4" width="4.5" height="16" rx="1"/><path d="M17 5.5l3.4 14 .2.9"/></svg><span>Bibliothek</span></button>
-    <button id="tab-discover" class="tab" data-tab="discover"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Entdecken</span></button>
-    <button id="tab-search" class="tab" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Suche</span></button>
+    <button id="tab-home" class="tab" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 7C10.3 5.7 7.8 5 4 5v13c3.8 0 6.3.7 8 2 1.7-1.3 4.2-2 8-2V5c-3.8 0-6.3.7-8 2z"/><path class="cut" d="M12 7v13"/></svg><span>Jetzt lesen</span></button>
+    <button id="tab-library" class="tab" data-tab="library"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="4.5" height="15" rx=".8"/><rect x="9.5" y="4" width="4.5" height="16" rx=".8"/><rect x="15.5" y="6.5" width="5" height="13.5" rx=".8" transform="rotate(-8 18 13)"/></svg><span>Bibliothek</span></button>
+    <button id="tab-discover" class="tab" data-tab="discover"><svg viewBox="0 0 24 24"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5V7.5a3 3 0 0 1 6 0v1"/></svg><span>Entdecken</span></button>
+    <button id="tab-search" class="tab" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Suche</span></button>
     <div class="sb-extra">
       <button id="lib-goal" class="btn ghost goal" title="Tagesziel"><svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" id="goal-arc"/></svg><span id="goal-txt">0/20 Min.</span></button>
       <button id="lib-sync" class="btn ghost" title="Synchronisierung">
@@ -44,7 +44,7 @@
       <div class="lt-actions">
         <button id="lib-view" class="btn ghost icon" title="Ansicht wechseln"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <button id="lib-add" class="btn ghost icon" title="Bücher hinzufügen" aria-label="Bücher hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button id="lib-settings" class="btn ghost icon" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <button id="lib-settings" class="btn ghost icon" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/></svg></button>
       <input id="file-input" type="file" multiple hidden
         accept=".epub,.pdf,.mobi,.azw,.azw3,.kf8,.prc,.fb2,.fbz,.cbz,.txt,application/epub+zip,application/pdf">
     </div>
@@ -85,17 +85,10 @@
   <main id="grid" class="grid" aria-live="polite"></main>
 
   <div id="empty" class="empty" hidden>
-    <svg viewBox="0 0 240 160" aria-hidden="true">
-      <rect x="20" y="130" width="200" height="8" rx="2" fill="var(--line)"/>
-      <rect x="40" y="40" width="34" height="90" rx="3" fill="var(--accent)"/>
-      <rect x="78" y="56" width="26" height="74" rx="3" fill="var(--ink)" opacity=".75"/>
-      <rect x="108" y="30" width="38" height="100" rx="3" fill="var(--support)"/>
-      <rect x="150" y="62" width="28" height="68" rx="3" fill="var(--ink)" opacity=".4" transform="rotate(12 164 130)"/>
-    </svg>
-    <h2>Deine Bibliothek ist noch leer</h2>
-    <p>Zieh E-Books oder PDFs hierher oder wähle Dateien aus. Unterstützt: EPUB, PDF, MOBI, AZW3, FB2, CBZ und TXT. Alles bleibt offline auf deinem Gerät.</p>
+    <h2>Keine Bücher</h2>
+    <p>Füge EPUB-, PDF- oder andere E-Book-Dateien hinzu. Alles bleibt auf deinem Gerät.</p>
     <div class="row">
-      <button class="btn primary" data-act="add">Eigene Bücher hinzufügen</button>
+      <button class="btn primary" data-act="add">Bücher hinzufügen</button>
       <button class="btn outline" data-act="discover">Kostenlose Bücher entdecken</button>
       <button class="btn outline" data-act="sample">Beispielbuch ausprobieren</button>
     </div>

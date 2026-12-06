@@ -13,6 +13,7 @@ TYPE    System-UI für Bedienung, Buchschrift frei wählbar im Reader
   --muted: light-dark(#5d6461, #9aa39f);
   --line: light-dark(#dedbd3, #2c3432);
   --brand: light-dark(#1f5c50, #2d7a6b);
+  --tab-on: light-dark(#1f5c50, #5fb5a2);
   --support: light-dark(#2f6f8f, #4c8fb0);
   --accent: #e3a338;
   --danger: #c0392b;
@@ -613,3 +614,8 @@ details.adv[open] summary { margin-bottom: 8px }
 @media (max-width: 600px) { .dlg.sheet { width: 100vw; max-width: 100vw } }
 .menu-head i { background: linear-gradient(160deg, var(--c1, #1f5c50), var(--c2, #12332d)) }
 @media (max-width: 600px) { .panel-head { touch-action: none } }
+
+.tab[aria-current] { color: var(--tab-on, var(--brand)) }
+.linkish { color: var(--tab-on, var(--brand)) }
+.shelves .count { opacity: 1; color: inherit; font-weight: 400 }
+.ph .ini { display: none }

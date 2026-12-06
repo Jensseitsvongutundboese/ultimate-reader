@@ -81,8 +81,7 @@ async function renderGoal() {
   $('#goal-arc').style.strokeDashoffset = 94.25 * (1 - Math.min(1, min / goal))
   const gc = $('#home-goal')
   gc.hidden = !(await db.all('books')).some(b => !b.deleted)
-  gc.innerHTML = `<svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke-dashoffset:${94.25 * (1 - Math.min(1, min / goal))}"/></svg>
-    <div><small>Tagesziel</small><strong>${min >= goal ? 'Geschafft!' : `Noch ${goal - min} Min. heute`}</strong><span>${min} von ${goal} Minuten gelesen</span></div>`
+  gc.innerHTML = `<span>Tagesziel</span><strong>${min} von ${goal} Min.</strong><i aria-hidden="true">›</i>`
   $('#lib-goal').title = min >= goal ? 'Tagesziel erreicht!' : `Tagesziel: noch ${goal - min} Min.`
 }
 

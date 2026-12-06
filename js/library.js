@@ -5,6 +5,7 @@ import { txtToFB2, sampleBook } from './convert.js'
 import { touch } from './sync.js'
 import { ditherURL } from './dither.js'
 import { renderVocabCard } from './vocab.js'
+import { setTab } from './nav.js'
 
 export const isBit = () => document.documentElement.dataset.skin === 'einbit'
 const coverBlobs = new Map()
@@ -44,19 +45,32 @@ async function shrinkImage(blob, maxW = 420) {
   } catch { return blob }
 }
 
+// Erste Seite wie ein Buchumschlag zugeschnitten: Format 2:3, Seite füllt die Fläche, oben bündig
 async function pdfCover(pdf) {
   const page = await pdf.getPage(1)
   const vp1 = page.getViewport({ scale: 1 })
-  const viewport = page.getViewport({ scale: 420 / vp1.width })
+  // Reiner Fließtext ohne große Überschrift sieht als Vorschau wie ein winziger Scan aus: dann lieber ein gesetztes Cover
+  try {
+    const items = (await page.getTextContent()).items.filter(i => i.str?.trim())
+    const tallest = Math.max(0, ...items.map(i => i.height || 0))
+    if (items.length > 5 && tallest / vp1.height < 0.035) return null
+  } catch {}
+  const W = 520, H = 780
+  const scale = Math.max(W / vp1.width, H / vp1.height)
+  const viewport = page.getViewport({ scale })
   const canvas = document.createElement('canvas')
-  canvas.width = viewport.width
-  canvas.height = viewport.height
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
-  return new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82))
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, W, H)
+  const dx = (W - viewport.width) / 2
+  await page.render({ canvasContext: ctx, viewport, transform: [1, 0, 0, 1, dx, 0] }).promise
+  return new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.86))
 }
-
 export async function makeCover(book) {
   let cover = book.pdf ? await pdfCover(book.pdf) : await book.getCover?.()
+  if (cover?.size === 0) cover = null
   return cover ? shrinkImage(cover) : null
 }
 
@@ -161,8 +175,8 @@ function coverHTML(b) {
   }
   const [c1, c2] = coverColors(b.title)
   // vier ruhige Varianten, damit nicht alle generierten Cover gleich aussehen
-  const v = [...(b.title || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 4
-  return `<div class="ph ph-v${v}" style="--c1:${c1};--c2:${c2}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
+  const v = [...(b.title || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6
+  return `<div class="ph ph-v${v}" style="--c1:${c1};--c2:${c2}"><i class="ini" aria-hidden="true">${esc([...(b.title || '?').replace(/^[^\p{L}\p{N}]+/u, '')][0] ?? '?')}</i><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`
 }
 
 export async function renderLibrary() {
@@ -257,7 +271,7 @@ function renderHome(books) {
   ].filter(([, list]) => list.length)
   $('#home-shelves').innerHTML = shelves.map(([title, list, id]) => `
     <section class="hshelf" aria-label="${title}">
-      <h2>${title}${id !== 'reading' ? ` <small>${list.length}</small>` : ''}</h2>
+      <h2><button data-goshelf="${id}">${title}</button></h2>
       <div class="hrow">${list.slice(0, 20).map(hcard).join('')}</div>
     </section>`).join('')
   ditherCovers()
@@ -327,7 +341,7 @@ async function renderReview(books) {
   const i = state.reviewIdx % reviewList.length
   const a = reviewList[i]
   const b = byId.get(a.bookId)
-  el.innerHTML = `<small><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Rückblick · ${i + 1} von ${reviewList.length}</small>
+  el.innerHTML = `<small>Rückblick · ${i + 1} von ${reviewList.length}</small>
     <blockquote>„${esc(a.text.slice(0, 500))}“</blockquote>
     ${a.note ? `<div class="note">${esc(a.note.slice(0, 300))}</div>` : ''}
     <div class="src">${esc(b.title)}${b.author ? ` · ${esc(b.author)}` : ''}</div>
@@ -360,6 +374,8 @@ export function initLibrary({ open, openDiscoverTab = () => {} }) {
   // Regale (Jetzt lesen) und Suchergebnisse
   for (const root of [$('#home'), $('#search-results')]) {
     root.addEventListener('click', e => {
+      const gs = e.target.closest('[data-goshelf]')
+      if (gs) { state.shelf = gs.dataset.goshelf; setTab('library'); return renderLibrary() }
       const el = e.target.closest('.hbook, .srow')
       if (e.target.closest('[data-act=discover]')) return openDiscoverTab()
       const rq = e.target.closest('[data-q]')
