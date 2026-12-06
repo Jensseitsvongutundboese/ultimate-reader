@@ -29,6 +29,7 @@ async function autoSync() {
 
 /* ---------- Designs ---------- */
 export const SKINS = {
+  klar: { label: 'Klar', desc: 'Hell und ruhig: große Cover, viel Weißraum (Standard)', bg: '#ffffff', c: ['#111114', '#d9600f', '#f2f2f4'] },
   leinen: { label: 'Leinen', desc: 'Ruhiges Flaschengrün mit Goldband', bg: '#f5f4f0', c: ['#1f5c50', '#2f6f8f', '#e3a338'] },
   zeitung: { label: 'Zeitung', desc: 'Schwarz-Weiß, Signalrot, harte Kanten', bg: '#ffffff', c: ['#0d0d0d', '#e4002b', '#0d0d0d'] },
   holzregal: { label: 'Holzregal', desc: 'Bücher stehen auf Nussbaum-Brettern', bg: '#3a2416', c: ['#c8913a', '#8e5a2e', '#f6e9d4'] },
@@ -38,7 +39,7 @@ export const SKINS = {
     c: ['repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0/2px 2px', 'conic-gradient(#000 0 25%, #fff 0) 0 0/2px 2px', '#000'], border: true },
 }
 function applySkin(name) {
-  if (!SKINS[name]) name = 'leinen'
+  if (!SKINS[name]) name = 'klar'
   if (name === 'leinen') delete document.documentElement.dataset.skin
   else document.documentElement.dataset.skin = name
   try { localStorage.setItem('skin', name) } catch {}
@@ -214,7 +215,14 @@ async function main() {
   addEventListener('online', autoSync)
 
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
-    navigator.serviceWorker?.register('sw.js').catch(() => {})
+    const sw = navigator.serviceWorker
+    if (sw) {
+      // Neue Version übernimmt: einmal neu laden, damit Änderungen sofort sichtbar sind.
+      const hadController = !!sw.controller
+      let reloaded = false
+      sw.addEventListener('controllerchange', () => { if (hadController && !reloaded && !document.querySelector('#reader:not([hidden])')) { reloaded = true; location.reload() } })
+      sw.register('sw.js').then(r => r.update?.()).catch(() => {})
+    }
   }
 }
 
