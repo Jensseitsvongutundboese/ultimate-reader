@@ -137,6 +137,7 @@ const statusOf = b => b.finished || b.fraction >= 0.995 ? 'done' : b.fraction > 
 const SHELVES = [
   ['all', 'Alle', () => true],
   ['reading', 'Lese ich', b => statusOf(b) === 'reading'],
+  ['want', 'Möchte ich lesen', b => !!b.wish],
   ['new', 'Ungelesen', b => statusOf(b) === 'new'],
   ['done', 'Gelesen', b => statusOf(b) === 'done'],
   ['ebook', 'E-Books', b => b.format !== 'PDF'],
@@ -173,7 +174,7 @@ export async function renderLibrary() {
   // Regale
   $('#shelves').innerHTML = SHELVES.map(([id, label, f]) => {
     const n = books.filter(f).length
-    if (id === 'cloud' && !n) return ''
+    if ((id === 'cloud' || id === 'want') && !n && state.shelf !== id) return ''
     return `<button data-shelf="${id}" aria-pressed="${state.shelf === id}">${label}<span class="count">${n}</span></button>`
   }).join('')
   const tags = [...new Set(books.flatMap(b => b.tags ?? []))].sort((a, b) => a.localeCompare(b, 'de'))
@@ -183,7 +184,7 @@ export async function renderLibrary() {
   // Weiterlesen
   const cont = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)[0]
   const contEl = $('#continue')
-  contEl.hidden = !cont
+  contEl.hidden = true // Apple-Stil: Weiterlesen ist ein Regal, keine Hero-Karte
   if (cont) {
     contEl.dataset.id = cont.id
     const [c1, c2] = coverColors(cont.title)
@@ -225,6 +226,7 @@ export async function renderLibrary() {
         ${b.format !== 'EPUB' || !b.hasFile ? `<span class="badge">${esc(b.format)}${b.hasFile ? '' : ' · ☁'}</span>` : ''}
         ${statusOf(b) === 'done' ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ''}
       </div>
+      <span class="st">${statusOf(b) === 'done' ? 'Gelesen' : statusOf(b) === 'reading' ? fmtPct(b.fraction) : 'Neu'}</span>
       <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
       <div class="pbar"><i style="width:${(b.fraction * 100).toFixed(1)}%"></i></div>
       <div class="t">${esc(b.title)}</div>
@@ -241,15 +243,16 @@ const hcard = b => `
     </div>
     <button class="more" data-more aria-label="Optionen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     <div class="t">${esc(b.title)}</div>
-    <div class="a">${statusOf(b) === 'reading' ? `${fmtPct(b.fraction)} gelesen` : esc(b.author || 'Unbekannt')}</div>
+    <div class="a">${statusOf(b) === 'reading' ? `${fmtPct(b.fraction)} gelesen` : statusOf(b) === 'done' ? 'Gelesen' : esc(b.author || 'Neu')}</div>
   </div>`
 
 function renderHome(books) {
   const reading = books.filter(b => statusOf(b) === 'reading' && b.hasFile).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
   const heroId = reading[0]?.id
   const shelves = [
-    ['Weiterlesen', reading.filter(b => b.id !== heroId), 'reading'],
-    ['Als Nächstes', books.filter(b => statusOf(b) === 'new').sort((a, b) => b.addedAt - a.addedAt), 'new'],
+    ['Weiterlesen', reading, 'reading'],
+    ['Möchte ich lesen', books.filter(b => b.wish && statusOf(b) !== 'done').sort((a, b) => (b.wishAt || 0) - (a.wishAt || 0)), 'want'],
+    ['Als Nächstes', books.filter(b => statusOf(b) === 'new' && !b.wish).sort((a, b) => b.addedAt - a.addedAt), 'new'],
     ['Gelesen', books.filter(b => statusOf(b) === 'done').sort((a, b) => (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0)), 'done'],
   ].filter(([, list]) => list.length)
   $('#home-shelves').innerHTML = shelves.map(([title, list, id]) => `
@@ -261,10 +264,21 @@ function renderHome(books) {
 }
 
 /* ---------- Suche ---------- */
+const recents = () => { try { return JSON.parse(localStorage.getItem('recentSearches') || '[]') } catch { return [] } }
+const saveRecent = q => {
+  q = q.trim()
+  if (q.length < 2) return
+  try { localStorage.setItem('recentSearches', JSON.stringify([q, ...recents().filter(x => x !== q)].slice(0, 6))) } catch {}
+}
 function renderSearch(books) {
   const q = state.query.trim().toLowerCase()
   const el = $('#search-results')
-  if (!q) { el.innerHTML = books.length ? `<p class="s-hint">Suche in deiner Bibliothek nach Titel, Autor oder Schlagwort. Kostenlose Bücher findest du unter <button class="linkish" data-act="discover">Entdecken</button>.</p>` : ''; return }
+  if (!q) {
+    const rec = recents()
+    el.innerHTML = (rec.length ? `<div class="s-recent"><h2>Zuletzt gesucht <button class="linkish" data-clear-recent>Löschen</button></h2>${rec.map(x => `<button class="s-rec" data-q="${esc(x)}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>${esc(x)}</button>`).join('')}</div>` : '')
+      + (books.length ? `<p class="s-hint">Suche in deiner Bibliothek nach Titel, Autor oder Schlagwort. Kostenlose Bücher findest du unter <button class="linkish" data-act="discover">Entdecken</button>.</p>` : '')
+    return
+  }
   const list = books.filter(b => `${b.title} ${b.author} ${(b.tags ?? []).join(' ')}`.toLowerCase().includes(q))
     .sort((a, b) => a.title.localeCompare(b.title, 'de'))
   el.innerHTML = list.map(b => `
@@ -348,6 +362,10 @@ export function initLibrary({ open, openDiscoverTab = () => {} }) {
     root.addEventListener('click', e => {
       const el = e.target.closest('.hbook, .srow')
       if (e.target.closest('[data-act=discover]')) return openDiscoverTab()
+      const rq = e.target.closest('[data-q]')
+      if (rq) { $('#lib-search').value = state.query = rq.dataset.q; return renderLibrary() }
+      if (e.target.closest('[data-clear-recent]')) { try { localStorage.removeItem('recentSearches') } catch {} ; return renderLibrary() }
+      if (el) saveRecent(state.query)
       if (!el) return
       if (e.target.closest('[data-more]')) {
         const r = e.target.closest('[data-more]').getBoundingClientRect()
@@ -389,16 +407,67 @@ async function bookMenu(id, x, y, open) {
   if (!b) return
   menu(x, y, [
     { label: b.hasFile ? 'Lesen' : 'Aus der Cloud laden & lesen', action: () => open(id) },
-    { label: 'Details & bearbeiten', action: () => editBook(id) },
-    { label: statusOf(b) === 'done' ? 'Als ungelesen markieren' : 'Als gelesen markieren', action: async () => {
-      const done = statusOf(b) === 'done'
-      b.finished = !done
-      if (done && b.fraction >= 0.995) b.fraction = 0
-      touch(b); await db.put('books', b); renderLibrary()
-    } },
+    { label: 'Buchdetails', action: () => showBookDetail(id, open) },
+    { label: b.wish ? 'Aus „Möchte ich lesen“ entfernen' : 'Möchte ich lesen', action: () => toggleWish(id) },
+    { label: statusOf(b) === 'done' ? 'Als ungelesen markieren' : 'Als gelesen markieren', action: () => toggleDone(id) },
     ...(b.hasFile ? [{ label: 'Datei herunterladen', action: async () => download(await db.get('files', id), b.fileName || `${b.title}.${b.format.toLowerCase()}`) }] : []),
     { label: 'Löschen', danger: true, action: () => removeBook(id) },
-  ])
+  ], { header: { cover: b.cover instanceof Blob ? URL.createObjectURL(b.cover) : null, title: b.title, sub: b.author || b.format } })
+}
+
+async function toggleWish(id) {
+  const b = await db.get('books', id)
+  b.wish = !b.wish; b.wishAt = Date.now()
+  touch(b); await db.put('books', b)
+  toast(b.wish ? 'Zu „Möchte ich lesen“ hinzugefügt' : 'Aus „Möchte ich lesen“ entfernt')
+  renderLibrary()
+}
+async function toggleDone(id) {
+  const b = await db.get('books', id)
+  const done = statusOf(b) === 'done'
+  b.finished = !done
+  if (done && b.fraction >= 0.995) b.fraction = 0
+  touch(b); await db.put('books', b); renderLibrary()
+}
+
+/* ---------- Buchdetails als Sheet ---------- */
+export async function showBookDetail(id, open) {
+  const b = await db.get('books', id)
+  if (!b) return
+  const notes = (await db.byIndex('annotations', 'bookId', id)).filter(a => !a.deleted)
+  const [c1, c2] = coverColors(b.title)
+  let coverUrl = null
+  if (b.cover instanceof Blob && !isBit()) coverUrl = URL.createObjectURL(b.cover)
+  const st = statusOf(b)
+  const row = (k, v) => v ? `<div class="bd-row"><span>${k}</span><strong>${v}</strong></div>` : ''
+  const { action } = await dialog(`
+    <div class="bd">
+      <div class="bd-cover">${coverUrl ? `<img src="${coverUrl}" alt="">` : `<div class="ph" style="--c1:${c1};--c2:${c2}"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`}</div>
+      <h2>${esc(b.title)}</h2>
+      <p class="bd-author">${esc(b.author || 'Unbekannt')}</p>
+      <div class="bd-acts">
+        <button class="btn primary" value="read">${st === 'reading' ? 'Weiterlesen' : st === 'done' ? 'Noch einmal lesen' : 'Lesen'}</button>
+        <button class="btn outline" value="wish" aria-pressed="${!!b.wish}">${b.wish ? '✓ Auf der Liste' : '+ Möchte ich lesen'}</button>
+      </div>
+      ${b.description ? `<h3>Beschreibung</h3><p class="bd-desc">${esc(b.description)}</p>` : ''}
+      <h3>Informationen</h3>
+      <div class="bd-info">
+        ${row('Format', esc(b.format))}${row('Seiten', b.pages || '')}${row('Größe', fmtSize(b.size || 0))}
+        ${row('Fortschritt', fmtPct(b.fraction))}${row('Lesezeit', `${Math.round((b.readingSeconds || 0) / 60)} Min.`)}
+        ${row('Markierungen & Notizen', notes.length)}${row('Hinzugefügt', fmtDate(b.addedAt))}
+        ${b.tags?.length ? row('Schlagwörter', esc(b.tags.join(', '))) : ''}
+      </div>
+      <div class="bd-list">
+        <button value="edit">Titel, Autor & Schlagwörter bearbeiten</button>
+        <button value="done">${st === 'done' ? 'Als ungelesen markieren' : 'Als gelesen markieren'}</button>
+        <button value="delete" class="danger-text">Buch löschen</button>
+      </div>
+    </div>`, { cls: 'sheet' })
+  if (coverUrl) URL.revokeObjectURL(coverUrl)
+  if (action === 'read') open(id)
+  else if (action === 'wish') toggleWish(id)
+  else if (action === 'edit' || action === 'delete') { await new Promise(r => setTimeout(r, 60)); action === 'edit' ? editBook(id) : removeBook(id) }
+  else if (action === 'done') toggleDone(id)
 }
 
 export async function editBook(id) {

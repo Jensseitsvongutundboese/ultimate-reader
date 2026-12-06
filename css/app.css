@@ -572,3 +572,44 @@ details.adv[open] summary { margin-bottom: 8px }
 .srow .ph span { display: none }
 .srow .ph b { font-size: 9px; -webkit-line-clamp: 4 }
 .hbook .ph span { display: none }
+
+/* ===== Runde 10: Buchdetails, Sheets, Suchverlauf, Raster im Apple-Stil ===== */
+.st { display: none }
+.grab { display: none }
+@media (max-width: 600px) {
+  .dlg::before { display: none }
+  .grab { display: block; position: sticky; top: 0; z-index: 2; height: 26px; margin-bottom: -26px; touch-action: none; cursor: grab }
+  .grab::after { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent) }
+  .dlg { padding-top: 0 }
+  .dlg form { padding-top: 30px }
+}
+.menu-head { display: flex; align-items: center; gap: 12px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: .5px solid var(--line) }
+.menu-head img, .menu-head i { width: 36px; aspect-ratio: 2/3; border-radius: 3px; object-fit: cover; background: var(--line); box-shadow: 0 1px 4px rgb(0 0 0 / .25) }
+.menu-head div { min-width: 0 }
+.menu-head strong, .menu-head small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px }
+.menu-head small { color: var(--muted); font-size: 12.5px }
+
+.dlg.sheet { width: min(480px, calc(100vw - 24px)) }
+.bd { display: flex; flex-direction: column; gap: 4px }
+.bd-cover { align-self: center; width: min(46%, 180px); margin: 6px 0 12px }
+.bd-cover img, .bd-cover .ph { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 5px; box-shadow: 0 2px 6px rgb(0 0 0 / .2), 0 18px 30px -10px rgb(0 0 0 / .4) }
+.bd h2 { text-align: center; font: 700 22px/1.2 var(--ui); letter-spacing: -.01em }
+.bd-author { text-align: center; color: var(--brand) !important; font-weight: 600; font-size: 16px !important }
+.bd-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px }
+.bd-acts .btn { min-height: 46px }
+.bd h3 { margin: 18px 0 6px; font-size: 17px }
+.bd-desc { max-height: 9.5em; overflow: auto; line-height: 1.5; font-size: 15px !important; color: var(--ink) !important }
+.bd-info { border-top: .5px solid var(--line) }
+.bd-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: .5px solid var(--line); font-size: 15px }
+.bd-row span { color: var(--muted) }
+.bd-list { display: grid; margin-top: 10px }
+.bd-list button { text-align: start; min-height: 48px; border: 0; border-bottom: .5px solid var(--line); background: none; color: var(--brand); font-size: 16px; cursor: pointer }
+.bd-list .danger-text { color: var(--danger); border-bottom: 0 }
+
+.s-recent h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 4px; font: 700 19px/1.2 var(--ui) }
+.s-recent h2 .linkish { font-size: 15px; font-weight: 500 }
+.s-rec { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; border: 0; border-bottom: .5px solid var(--line); background: none; text-align: start; font-size: 16px; cursor: pointer }
+.s-rec svg { width: 18px; height: 18px; color: var(--muted) }
+@media (max-width: 600px) { .dlg.sheet { width: 100vw; max-width: 100vw } }
+.menu-head i { background: linear-gradient(160deg, var(--c1, #1f5c50), var(--c2, #12332d)) }
+@media (max-width: 600px) { .panel-head { touch-action: none } }

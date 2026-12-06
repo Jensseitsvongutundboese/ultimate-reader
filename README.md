@@ -49,7 +49,7 @@ Der Server muss Browser-Zugriffe (CORS) für den Ursprung der App erlauben, inkl
 
 ## Aufbau der Oberfläche
 
-Unten (Handy) bzw. links (Desktop) sitzt die Navigation: **Jetzt lesen** (Weiterlesen, Regale, Tagesziel, Rückblick), **Bibliothek** (Sammlungen, Sortierung, Raster/Liste), **Entdecken** (kostenlose Bücher, OPDS) und **Suche**. Große Titel schrumpfen beim Scrollen in die Leiste. Menüs erscheinen auf dem Handy als Sheets von unten.
+Unten (Handy) bzw. links (Desktop) sitzt die Navigation: **Jetzt lesen** (Weiterlesen, Regale, Tagesziel, Rückblick), **Bibliothek** (Sammlungen, Sortierung, Raster/Liste), **Entdecken** (kostenlose Bücher, OPDS) und **Suche**. Große Titel schrumpfen beim Scrollen in die Leiste. Menüs erscheinen auf dem Handy als Sheets von unten und lassen sich nach unten wegwischen. Das ⋯ am Cover öffnet ein Menü mit Buchdetails (eigenes Sheet), „Möchte ich lesen“ und mehr. Im Leser setzt Doppeltippen ein Lesezeichen; der Seitenwechsel (Gleiten, Sofort, Scrollen) steht im Aa-Menü.
 
 ## Tastenkürzel
 

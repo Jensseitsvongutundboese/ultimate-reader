@@ -26,9 +26,11 @@ export function toast(msg, ms = 2800) {
 }
 
 // Dialog: html ist vertrauenswürdiges Markup der App; Nutzerdaten vorher esc()-en.
-export function dialog(html, { onOpen } = {}) {
+export function dialog(html, { onOpen, cls = '' } = {}) {
   const dlg = $('#dlg')
-  dlg.innerHTML = `<form method="dialog">${html}</form>`
+  dlg.className = `dlg ${cls}`.trim()
+  dlg.style.transform = ''
+  dlg.innerHTML = `<div class="grab"></div><form method="dialog">${html}</form>`
   return new Promise(resolve => {
     const form = dlg.querySelector('form')
     form.addEventListener('submit', e => {
@@ -51,11 +53,17 @@ export async function confirmDialog(title, text, okLabel = 'OK', danger = false)
   return action === 'ok'
 }
 
-export function menu(x, y, items) {
+export function menu(x, y, items, { header } = {}) {
   closeMenu()
   const m = document.createElement('div')
   m.className = 'menu'
   m.id = 'ctx-menu'
+  if (header) {
+    const h = document.createElement('div')
+    h.className = 'menu-head'
+    h.innerHTML = `${header.cover ? `<img src="${header.cover}" alt="">` : `<i style="--c1:${coverColors(header.title)[0]};--c2:${coverColors(header.title)[1]}"></i>`}<div><strong>${esc(header.title)}</strong><small>${esc(header.sub || '')}</small></div>`
+    m.append(h)
+  }
   for (const it of items) {
     const b = document.createElement('button')
     b.textContent = it.label
@@ -153,4 +161,34 @@ export function friendlyError(e) {
   if (code === 429) return 'Zu viele Anfragen. Versuch es gleich noch einmal.'
   if (code >= 500) return 'Der Server hat gerade ein Problem. Versuch es später noch einmal.'
   return m || 'Unbekannter Fehler.'
+}
+
+// Sheets auf dem Handy lassen sich nach unten wegwischen
+function dragToClose(el, handle, onClose) {
+  let y0 = null, dy = 0
+  el.addEventListener('pointerdown', e => {
+    if (!e.target.closest(handle) || e.target.closest('button, a, input, select')) return
+    y0 = e.clientY; dy = 0
+    e.target.setPointerCapture?.(e.pointerId)
+  })
+  el.addEventListener('pointermove', e => {
+    if (y0 == null) return
+    dy = Math.max(0, e.clientY - y0)
+    el.style.transition = 'none'
+    el.style.transform = `translateY(${dy}px)`
+  })
+  const end = () => {
+    if (y0 == null) return
+    y0 = null
+    el.style.transition = 'transform .22s ease-out'
+    if (dy > 100) { el.style.transform = 'translateY(100%)'; setTimeout(() => { onClose(); el.style.transform = ''; el.style.transition = '' }, 200) }
+    else { el.style.transform = ''; setTimeout(() => (el.style.transition = ''), 240) }
+  }
+  el.addEventListener('pointerup', end)
+  el.addEventListener('pointercancel', end)
+}
+export function initSheetDrag() {
+  const dlg = $('#dlg')
+  dragToClose(dlg, '.grab', () => dlg.close())
+  dragToClose($('#panel'), '.panel-head', closePanel)
 }

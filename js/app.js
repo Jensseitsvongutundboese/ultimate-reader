@@ -1,6 +1,6 @@
 // Einstiegspunkt: Bibliothek, Reader, Drag & Drop, Routing, Service Worker, Sync.
 import { db, getSetting, setSetting } from './db.js'
-import { $, toast, dialog, esc, fmtDuration, fmtSize, cssColor } from './ui.js'
+import { $, toast, dialog, esc, fmtDuration, fmtSize, cssColor, initSheetDrag } from './ui.js'
 import { initLibrary, renderLibrary, importFiles, importSample, getBooks } from './library.js'
 import { initNav, setTab } from './nav.js'
 import { initVocab } from './vocab.js'
@@ -180,6 +180,7 @@ function initDrop() {
 
 /* ---------- Start ---------- */
 async function main() {
+  initSheetDrag()
   initNav({ openDiscover: () => openDiscover(), closeDiscover, render: renderLibrary })
   initLibrary({ open, openDiscoverTab: () => setTab('discover') })
   initVocab()

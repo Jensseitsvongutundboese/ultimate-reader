@@ -49,6 +49,7 @@ globalThis.__reader = r // zum Debuggen in der Konsole
 let settings = { ...DEFAULTS }
 let overlayerMod, cfiMod
 
+const pageTurn = () => settings.flow === 'scrolled' ? 'scroll' : settings.animated ? 'slide' : 'instant'
 const themeOf = () => THEMES[settings.theme === 'auto' ? autoTheme() : settings.theme] ?? THEMES.light
 
 function bookCSS() {
@@ -323,6 +324,15 @@ function onLoad({ detail: { doc, index } }) {
         if (x < w * 0.28) return r.view.goLeft()
         if (x > w * 0.72) return r.view.goRight()
       }
+      // Doppeltippen (Touch) setzt oder löscht ein Lesezeichen
+      const now = Date.now()
+      if (matchMedia('(pointer: coarse)').matches && now - (r.lastCenterTap || 0) < 330) {
+        r.lastCenterTap = 0
+        $('#reader').classList.toggle('immersive') // erstes Tippen rückgängig
+        doc.getSelection().removeAllRanges()
+        return toggleBookmark()
+      }
+      r.lastCenterTap = now
       $('#reader').classList.toggle('immersive')
     }, 30)
   })
@@ -792,9 +802,8 @@ function renderSettings(body) {
       <div class="set-row"><span>Blocksatz</span>${seg('justify', [['true', 'An'], ['false', 'Aus']])}</div>
       <div class="set-row"><span>Silbentrennung</span>${seg('hyphenate', [['true', 'An'], ['false', 'Aus']])}</div>
       <h3>Layout</h3>
-      <div class="set-row"><span>Modus</span>${seg('flow', [['paginated', 'Seiten'], ['scrolled', 'Scrollen']])}</div>
+      <div class="set-row"><span>Seitenwechsel</span><div class="seg" data-pt>${[['slide', 'Gleiten'], ['instant', 'Sofort'], ['scroll', 'Scrollen']].map(([v, l]) => `<button data-pt="${v}" aria-pressed="${pageTurn() === v}">${l}</button>`).join('')}</div></div>
       ${isBit() ? `<div class="set-row"><span>1-Bit-Raster</span>${seg('raster', [['auto', 'Nur Bilder'], ['on', 'Ganze Seite']])}</div>` : ''}
-      <div class="set-row"><span>Blättern</span>${seg('animated', [['true', 'Mit Animation'], ['false', 'Sofort']])}</div>
       <div class="set-row"><span>Spalten</span>${seg('columns', [['1', 'Eine'], ['2', 'Zwei, wenn Platz ist']])}</div>
       <div class="set-row"><span>Seitenrand</span>${range('margin', 0, 20, 1, ' %')}</div>
       <div class="set-row"><span>Textbreite</span>${range('maxWidth', 400, 1400, 20, ' px')}</div>
@@ -807,6 +816,14 @@ function renderSettings(body) {
     if (sz) { settings.fontSize = Math.max(12, Math.min(36, settings.fontSize + Number(sz.dataset.size))); saveSettings(); applySettings(); renderSettings(body); return }
     if (e.target.closest('[data-reset]')) { settings = { ...DEFAULTS }; saveSettings(); applySettings(); renderSettings(body); return }
     if (e.target.closest('#ocr-run')) { const b = e.target.closest('#ocr-run'); b.disabled = true; b.textContent = 'Läuft …'; startOCR({ fresh: !!r.ocr?.done }); return }
+    const pt = e.target.closest('[data-pt]')
+    if (pt?.dataset.pt) {
+      const v = pt.dataset.pt
+      settings.flow = v === 'scroll' ? 'scrolled' : 'paginated'
+      settings.animated = v === 'slide'
+      for (const x of pt.parentElement.children) x.setAttribute('aria-pressed', x === pt)
+      saveSettings(); applySettings(); return
+    }
     const b = e.target.closest('.seg button')
     if (!b) return
     const key = b.parentElement.dataset.key
